@@ -1,0 +1,1 @@
+{% load static homepage %}<article class="streamer"><img src="{{ s.image|bild }}" alt="Logo von {{ s.name }}" loading="lazy"><div><h3>{{ s.name }}</h3><p>{{ s.role }}, {{ s.focus }}</p>{% include "homepage/social.html" with links=s.social who=s.name %}</div></article>

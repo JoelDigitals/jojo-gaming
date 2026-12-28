@@ -1,0 +1,5 @@
+{% extends "homepage/cms/base.html" %}
+{% block cms %}<div class="head"><h1>Homepage bearbeiten</h1><a class="btn" href="{% url 'cms:create' 'blog' %}">Neuer Blogartikel</a></div>
+<div class="tiles">{% for name, x, count in cards %}<a class="card" href="{% url 'cms:list' name %}"><h2>{{ x.title }} <span class="muted">{{ count }}</span></h2><p>{{ x.info }}</p></a>{% endfor %}
+{% for name, title, info, count in inboxes %}<a class="card" href="{% url 'cms:inbox' key=name %}"><h2>{{ title }} <span class="muted">{{ count }} neu</span></h2><p>{{ info }}</p></a>{% endfor %}
+<a class="card" href="{% url 'cms:settings' 'startseite' %}"><h2>Einstellungen</h2><p>Startseite, Hinweisleiste, Links, RP-Bewerbung und Werbung für Joel Digitals.</p></a></div>{% endblock %}

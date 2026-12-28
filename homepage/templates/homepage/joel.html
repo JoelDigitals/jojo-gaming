@@ -1,0 +1,4 @@
+{% load static %}<section class="joel" aria-label="Werbung: Joel Digitals"><div class="wrap"><div><span class="ad">Werbung</span><img src="{% static 'homepage/img/joel-digitals.webp' %}" alt="Joel Digitals. Smart. Digital. Reliable." loading="lazy"></div>
+<div><h2>{{ s.joel_title }}</h2><p>{{ s.joel_text }}</p>
+{% if s.joel_list %}<ul>{% for point in s.joel_list %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
+<div class="actions"><a class="btn" href="{{ s.joel_url }}" target="_blank" rel="noopener sponsored">Zu Joel Digitals</a></div></div></div></section>

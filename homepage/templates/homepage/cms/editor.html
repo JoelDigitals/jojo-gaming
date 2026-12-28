@@ -1,0 +1,14 @@
+<div class="editor" data-editor="web" data-upload="{% url 'cms:upload' %}"><div class="toolbar" role="toolbar" aria-label="Formatierung">
+<select aria-label="Absatzformat"><option value="p">Text</option><option value="h2">Überschrift</option><option value="h3">Zwischenüberschrift</option><option value="blockquote">Zitat</option></select>
+<button type="button" data-command="bold" data-state title="Fett" aria-label="Fett"><b>F</b></button>
+<button type="button" data-command="italic" data-state title="Kursiv" aria-label="Kursiv"><i>K</i></button>
+<button type="button" data-command="underline" data-state title="Unterstrichen" aria-label="Unterstrichen"><u>U</u></button>
+<button type="button" data-command="insertUnorderedList" data-state>• Liste</button>
+<button type="button" data-command="insertOrderedList" data-state>1. Liste</button>
+<button type="button" data-link>Link</button>
+<button type="button" data-command="unlink">Link entfernen</button>
+<button type="button" data-image>Bild einfügen</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Bild für den Text auswählen">
+<button type="button" data-command="removeFormat">Format entfernen</button>
+<button type="button" data-command="undo" title="Rückgängig" aria-label="Rückgängig">↶</button>
+<button type="button" data-command="redo" title="Wiederholen" aria-label="Wiederholen">↷</button></div>
+<div class="paper" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="text-label"></div></div>

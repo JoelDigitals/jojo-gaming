@@ -1,0 +1,5 @@
+{% if form.errors %}<div class="form-error" role="alert">{% if form.non_field_errors %}{{ form.non_field_errors }}{% else %}Noch nicht gesendet. Bitte prüfe die markierten Felder.{% endif %}</div>{% endif %}
+<form class="form" method="post" action="{{ action }}#formular">{% csrf_token %}
+<div class="pair">{% for field in form.visible_fields %}{% if field.name == 'website' %}<div class="trap" aria-hidden="true">{{ field.label_tag }}{{ field }}</div>{% elif field.use_fieldset %}<fieldset class="wide choices">{{ field.legend_tag }}{{ field }}{{ field.errors }}</fieldset>{% else %}<div class="{% if field.name == 'subject' or field.name == 'text' %}wide{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+<p class="note">Alle Felder sind Pflichtfelder. {{ note }} Mehr dazu in der <a href="/rechtliches/datenschutz">Datenschutzerklärung</a>.</p>
+<button class="btn">{{ submit }}</button></form>

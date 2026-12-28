@@ -1,0 +1,3 @@
+{% extends "homepage/base.html" %}
+{% block content %}<div class="streamers light">{% for person in streamers %}{% include "homepage/streamer_card.html" with s=person %}{% endfor %}</div>
+<div class="notice"><h2>Team-Banner</h2><p>Das Banner mit allen Streamern könnt ihr im Stream und auf eurer Homepage einbetten.</p><a class="btn dark" href="{% url 'banner' %}" target="_blank">Banner öffnen</a></div>{% endblock %}

@@ -18,6 +18,8 @@ DROP_CONTENT = {'script', 'style', 'title', 'template', 'noscript', 'iframe', 't
 
 
 class _Sanitizer(HTMLParser):
+    inline = INLINE
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.out = []
@@ -33,7 +35,7 @@ class _Sanitizer(HTMLParser):
 
     def _close_text(self):
         """Schließt offene Inline-Tags und den offenen Textblock."""
-        while self.stack and self.stack[-1] in INLINE:
+        while self.stack and self.stack[-1] in self.inline:
             self._pop()
         if self.stack and self.stack[-1] in TEXT_BLOCKS:
             self._pop()
@@ -61,7 +63,7 @@ class _Sanitizer(HTMLParser):
             if not in_list:
                 self._close_text()
                 self.out.append('<hr>')
-        elif tag in INLINE:
+        elif tag in self.inline:
             self._ensure_block()
             if tag not in self.stack:
                 self._open(tag)
@@ -85,12 +87,12 @@ class _Sanitizer(HTMLParser):
         tag = ALIASES.get(tag, tag)
         if tag not in self.stack:
             return
-        if tag in INLINE:
+        if tag in self.inline:
             # Nicht über Blockgrenzen hinweg schließen.
             for open_tag in reversed(self.stack):
                 if open_tag == tag:
                     break
-                if open_tag not in INLINE:
+                if open_tag not in self.inline:
                     return
         while True:
             last = self.stack[-1]

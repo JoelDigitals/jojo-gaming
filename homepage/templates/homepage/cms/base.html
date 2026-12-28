@@ -1,0 +1,4 @@
+{% extends "vertraege/staff_base.html" %}
+{% block title %}Homepage bearbeiten{% endblock %}
+{% block content %}<nav class="subnav" aria-label="Homepage bearbeiten">{% for name, x in sections.items %}<a href="{% url 'cms:list' name %}"{% if name == key %} aria-current="page"{% endif %}>{{ x.title }}</a>{% endfor %}{% for name, title, info, count in inboxes %}<a href="{% url 'cms:inbox' key=name %}"{% if key == name %} aria-current="page"{% endif %}>{{ title }}{% if count %} ({{ count }}){% endif %}</a>{% endfor %}<a href="{% url 'cms:settings' 'startseite' %}"{% if groups %} aria-current="page"{% endif %}>Einstellungen</a><a href="{{ homepage }}/" target="_blank" rel="noopener">Homepage ansehen ↗</a></nav>
+{% block cms %}{% endblock %}{% endblock %}

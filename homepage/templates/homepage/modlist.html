@@ -1,0 +1,4 @@
+{% extends "homepage/base.html" %}{% load static homepage %}
+{% block lead %}<p class="tabs"><a href="/modlisten/ls25"{% if request.path == '/modlisten/ls25' %} aria-current="page"{% endif %}>LS25</a><a href="/modlisten/ls22"{% if request.path == '/modlisten/ls22' %} aria-current="page"{% endif %}>LS22</a></p>{% endblock %}
+{% block content %}{% for name, items in groups %}<h2>{{ name }}</h2><div class="grid three">{% for x in items %}<a class="tile" href="{{ x.url }}" target="_blank" rel="noopener"><div class="thumb{% if x.image == 'jg-team' %} contain{% endif %}"><img src="{{ x.image|bild }}" alt="" loading="lazy"></div><h3>{{ x.title }}</h3><p class="link">{{ x.info|default:"Öffnen" }}</p></a>{% endfor %}</div>{% endfor %}
+<div class="notice"><h2>Mods von Jojo Gaming Studios</h2><p>Noch mehr Mods gibt es bei unserem Partner.</p><a class="btn dark" href="{{ studios }}" target="_blank" rel="noopener">Mods ansehen</a></div>{% endblock %}

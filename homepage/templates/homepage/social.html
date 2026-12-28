@@ -1,0 +1,1 @@
+{% load static %}<ul class="social">{% for icon, label, url in links %}<li><a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label }}{% if who %} von {{ who }}{% endif %}" title="{{ label }}"><svg aria-hidden="true"><use href="{% static 'homepage/icons.svg' %}#{{ icon }}"/></svg></a></li>{% endfor %}</ul>

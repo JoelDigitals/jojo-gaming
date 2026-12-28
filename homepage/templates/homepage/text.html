@@ -1,0 +1,3 @@
+{% extends "homepage/base.html" %}{% load homepage %}
+{% block content %}{% if legal %}<div class="legal-page"><nav aria-label="Rechtliches"><a href="/rechtliches/impressum"{% if request.path == '/rechtliches/impressum' %} aria-current="page"{% endif %}>Impressum</a><a href="/rechtliches/datenschutz"{% if request.path == '/rechtliches/datenschutz' %} aria-current="page"{% endif %}>Datenschutz</a><a href="/kontakt">Kontakt</a></nav>{% endif %}<div class="prose legal">{{ item.body_html|text:s.joel_url }}</div>{% if legal %}</div>{% endif %}{% endblock %}
+{% block ad %}{% if not legal %}{{ block.super }}{% endif %}{% endblock %}

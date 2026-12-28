@@ -202,7 +202,6 @@ class ContractFlowTests(TestCase):
 
     def test_banner_stays_embeddable(self):
         self.assertNotIn('X-Frame-Options', self.client.get('/banner/'))
-        self.assertNotIn('X-Frame-Options', self.client.get('/'))
 
 
 class AdminCommandTests(TestCase):

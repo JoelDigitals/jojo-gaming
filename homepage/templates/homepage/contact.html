@@ -1,0 +1,8 @@
+{% extends "homepage/base.html" %}
+{% block lead %}<p>Fragen, Ideen oder Lust auf eine Zusammenarbeit? Schreib uns.</p>{% endblock %}
+{% block content %}<div class="contact-page"><div id="formular">
+{% if sent %}<div class="sent" role="status"><h2>Danke für deine Nachricht</h2><p>Sie ist bei uns angekommen. Wir melden uns per E-Mail bei dir.</p><p><a href="/kontakt">Noch eine Nachricht schreiben</a></p></div>
+{% elif form %}<h2>Nachricht schreiben</h2>
+{% include "homepage/form.html" with note="Wir nutzen deine Angaben nur, um dir zu antworten." %}
+{% else %}<h2>Schreib uns</h2><p>Am schnellsten erreichst du uns per E-Mail oder auf Discord.</p>{% endif %}</div>
+<div class="ways"><h2>E-Mail</h2><p><a href="mailto:{{ s.email }}">{{ s.email }}</a></p>{% if s.discord %}<h2>Discord</h2><p><a href="{{ s.discord }}" target="_blank" rel="noopener">Server beitreten</a></p>{% endif %}<h2>Social Media</h2>{% include "homepage/social.html" with links=s.social %}</div></div>{% endblock %}

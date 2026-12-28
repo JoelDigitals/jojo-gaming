@@ -1,0 +1,4 @@
+{% extends "homepage/base.html" %}{% load static homepage %}
+{% block crumbs %}<nav class="crumbs" aria-label="Pfad"><a href="/projekte">Projekte</a> / <a href="/projekte/sonstiges">Sonstiges</a></nav>{% endblock %}
+{% block lead %}<p>Der Podcast mit Joel & Ayuki.</p>{% endblock %}
+{% block content %}<div class="detail"><img class="natural" src="{% static 'homepage/img/talk.webp' %}" alt="Cover des Podcasts Jojo Gaming Talk"><div class="prose">{{ item.body_html|text:s.joel_url }}<div class="actions"><a class="btn" href="{{ s.podcast }}" target="_blank" rel="noopener">Alle Links zum Podcast</a><a class="btn dark" href="https://www.youtube.com/@JojoGamingTalk" target="_blank" rel="noopener">Podcast auf YouTube</a><a class="btn dark" href="https://www.instagram.com/jojo_gaming_talk/" target="_blank" rel="noopener">Instagram</a></div></div></div>{% endblock %}

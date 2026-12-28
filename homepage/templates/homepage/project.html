@@ -1,0 +1,7 @@
+{% extends "homepage/base.html" %}{% load static homepage %}
+{% block crumbs %}<nav class="crumbs" aria-label="Pfad"><a href="/projekte">Projekte</a> / <a href="{{ category.path }}">{{ category.title }}</a></nav>{% endblock %}
+{% block lead %}<p>{{ project.short }}{% if project.status %} <span class="status inline{% if project.status == 'Beendet' %} done{% elif project.status == 'Läuft' %} live{% endif %}">{{ project.status }}</span>{% endif %}</p>{% endblock %}
+{% block content %}<div class="detail"><img class="{% if project.contain %}contain{% endif %}" src="{{ project.image|bild }}" alt="{{ project.title }}">
+<div class="prose">{{ project.body_html|text:s.joel_url }}{% if project.link_list %}<div class="actions">{% for label, url in project.link_list %}<a class="btn{% if not forloop.first %} dark{% endif %}" href="{{ url }}"{% if url|slice:":4" == "http" %} target="_blank" rel="noopener"{% endif %}>{{ label }}</a>{% endfor %}</div>{% endif %}</div></div>
+{% if project.video %}{% include "homepage/embed.html" with src="https://www.youtube-nocookie.com/embed/"|add:project.video|add:"?autoplay=1" label=project.video_title img=project.image %}{% endif %}
+{% if more %}<h2>Mehr aus {{ category.title }}</h2><div class="grid three">{% for p in more %}{% include "homepage/project_card.html" %}{% endfor %}</div>{% endif %}{% endblock %}

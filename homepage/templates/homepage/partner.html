@@ -1,0 +1,4 @@
+{% extends "homepage/base.html" %}{% load static homepage %}
+{% block lead %}<p><span class="ad">Werbung</span> Mit einem Kauf über unsere Links unterstützt ihr das Team.</p>{% endblock %}
+{% block content %}{% for p in partners %}<section class="partner"><img src="{{ p.image|bild }}" alt="{{ p.name }}" loading="lazy"><div class="prose"><h2>{{ p.name }}</h2>{{ p.text|linebreaks }}<a class="btn" href="{{ p.url|affiliate:s.joel_url }}" target="_blank" rel="noopener sponsored">{{ p.button }}</a></div></section>{% endfor %}{% endblock %}
+{% block ad %}{% endblock %}

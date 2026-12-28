@@ -1,0 +1,47 @@
+{% load static %}<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}{% if request.path != '/' %} | Jojo Gaming{% endif %}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="{{ site_url }}{% static 'homepage/img/og.jpg' %}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c3329">
+<link rel="icon" href="{% static 'homepage/img/icon.png' %}">
+<link rel="apple-touch-icon" href="{% static 'homepage/img/icon.png' %}">
+<link rel="preload" href="{% static 'homepage/fonts/archivo-latin-wdth-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'homepage/site.css' %}">
+<script src="{% static 'homepage/site.js' %}" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+{% if s.notice_active and s.notice_text %}<div class="hint">{% if s.notice_url %}<a href="{{ s.notice_url }}">{{ s.notice_text }}</a>{% else %}{{ s.notice_text }}{% endif %}</div>{% endif %}
+<header class="site-header"><div class="wrap">
+<a class="brand" href="/"><img src="{% static 'homepage/img/icon.png' %}" width="50" height="50" alt=""><span>Jojo Gaming</span></a>
+<nav id="menu" aria-label="Hauptmenü"><ul>
+{% for label, url, children in c.NAV %}<li{% if children %} class="has-sub"{% endif %}>{% if url %}<a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>{% else %}<button type="button">{{ label }}</button>{% endif %}{% if children %}<ul>{% for name, child in children %}<li><a href="{{ child }}"{% if request.path == child %} aria-current="page"{% endif %}>{{ name }}</a></li>{% endfor %}</ul>{% endif %}</li>
+{% endfor %}</ul></nav>
+{% if s.discord %}<a class="btn join" href="{{ s.discord }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="{% static 'homepage/icons.svg' %}#discord"/></svg>Discord</a>{% endif %}
+<button class="burger" aria-expanded="false" aria-controls="menu">Menü</button>
+</div></header>
+<main id="inhalt">{% block main %}
+<div class="page-head"><div class="wrap">{% block crumbs %}{% endblock %}<h1>{% block h1 %}{{ title }}{% endblock %}</h1>{% block lead %}{% endblock %}</div></div>
+<div class="wrap page-body">{% block content %}{% endblock %}</div>
+{% endblock %}</main>
+{% block ad %}{% if s.joel_line %}<aside class="ad-line" aria-label="Werbung"><div class="wrap"><span class="ad">Werbung</span><img src="{% static 'homepage/img/joel-digitals.webp' %}" alt="Joel Digitals" loading="lazy"><p>Webseiten, digitale Systeme und Online-Lösungen von unserem Partner.</p><a href="{{ s.joel_url }}" target="_blank" rel="noopener sponsored">joel-digitals.de</a></div></aside>{% endif %}{% endblock %}
+<footer><div class="wrap foot">
+<div><a class="brand" href="/"><img src="{% static 'homepage/img/icon.png' %}" width="52" height="52" alt="" loading="lazy"><span>Jojo Gaming</span></a><p>{{ s.hero_title }}</p>{% include "homepage/social.html" with links=s.social %}</div>
+<div><h2>Projekte</h2><ul>{% for k in c.CATEGORIES %}<li><a href="{{ k.path }}">{{ k.title }}</a></li>{% endfor %}</ul></div>
+<div><h2>Jojo Gaming</h2><ul><li><a href="/streamer">Streamer</a></li><li><a href="/blog">Blog</a></li><li><a href="/projekte/sonstiges/jojo-gaming-talk">Podcast</a></li><li><a href="/modlisten/ls25">Modlisten</a></li></ul></div>
+<div><h2>Partner</h2><ul><li><a href="/unsere-partner">Unsere Partner</a></li><li><a href="/farming-simulator/ls25-kaufen">LS25 kaufen</a></li><li><a href="{{ s.joel_url }}" target="_blank" rel="noopener sponsored">Joel Digitals</a></li></ul></div>
+<div><h2>Rechtliches</h2><ul><li><a href="/rechtliches/impressum">Impressum</a></li><li><a href="/rechtliches/datenschutz">Datenschutz</a></li><li><a href="/kontakt">Kontakt</a></li><li><a href="{% url 'home' %}">Team-Login</a></li></ul></div>
+</div><div class="wrap copyright"><span>© {% now "Y" %} Jojo Gaming Team</span><span>Homepage erstellt von <a href="{{ s.joel_url }}" target="_blank" rel="noopener sponsored">Joel Digitals</a></span></div></footer>
+</body>
+</html>

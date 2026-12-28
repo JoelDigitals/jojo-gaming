@@ -1,0 +1,27 @@
+{% extends "homepage/base.html" %}{% load static homepage %}
+{% block main %}
+<section class="hero"><img src="{{ s.hero_image|bild }}" alt="" fetchpriority="high"><div class="wrap"><div class="sign"><h1>{{ s.hero_title }}</h1>
+<p>{{ s.hero_text }}</p>
+<div class="actions">{% if s.youtube %}<a class="btn" href="{{ s.youtube }}" target="_blank" rel="noopener">YouTube-Kanal</a>{% endif %}{% if s.twitch %}<a class="btn line" href="{{ s.twitch }}" target="_blank" rel="noopener">Twitch</a>{% endif %}</div></div></div></section>
+
+{% if events %}<section class="wrap block"><h2>Kommende Events</h2>
+<div class="events">{% for e in events %}<article class="event{% if not forloop.first %} tall{% endif %}">{% if e.image %}<a href="{{ e.url }}" tabindex="-1" aria-hidden="true"><img src="{{ e.image|bild }}" alt="" loading="lazy"></a>{% endif %}<div><h3>{{ e.title }}</h3>{{ e.text|linebreaks }}
+{% if e.point_list %}<ul class="plain">{% for point in e.point_list %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
+<p class="actions">{% if forloop.first %}<a class="btn" href="{{ e.url }}">{{ e.button }}</a>{% else %}<a href="{{ e.url }}">{{ e.button }}</a>{% endif %}{% if e.url2 %}<a href="{{ e.url2 }}">{{ e.button2|default:"Mehr" }}</a>{% endif %}</p></div></article>{% endfor %}</div></section>{% endif %}
+
+{% if current %}<section class="tint"><div class="wrap block"><div class="head"><h2>Projekte</h2><a href="/projekte">Alle Projekte</a></div>
+<div class="showcase"><a class="now" href="{{ current.url }}"><img src="{{ current.image|bild }}" alt="" loading="lazy"><div>{% if current.status %}<span class="status live">{{ current.status }}</span>{% endif %}<h3>{{ current.title }}</h3><p>{{ current.short }}</p></div></a>
+<ul>{% for p in featured %}<li><a href="{{ p.url }}"><img src="{{ p.image|bild }}" alt="" loading="lazy"><div><h3>{{ p.title }}</h3><p>{{ p.short }}</p></div></a></li>{% endfor %}</ul></div></div></section>{% endif %}
+
+{% if streamers %}<section class="sage"><div class="wrap block"><h2>Unsere Streamer</h2><div class="streamers">{% for person in streamers %}{% include "homepage/streamer_card.html" with s=person %}{% endfor %}</div></div></section>{% endif %}
+
+{% if s.show_joel %}{% include "homepage/joel.html" %}{% endif %}
+
+{% if s.show_podcast or s.show_trailer and s.trailer %}<section class="wrap block{% if s.show_podcast and s.show_trailer and s.trailer %} media{% endif %}">{% if s.show_podcast %}<div class="talk"><img src="{% static 'homepage/img/talk.webp' %}" alt="Cover des Podcasts Jojo Gaming Talk mit Joel und Ayuki" loading="lazy"><div><h2>Jojo Gaming Talk</h2><p>In unserem Podcast sprechen Joel und Ayuki über aktuelle Themen aus Simulationen und Games und über ein paar private Themen.</p>{% if s.podcast %}<a class="btn" href="{{ s.podcast }}" target="_blank" rel="noopener">Alle Links zum Podcast</a>{% endif %}</div></div>{% endif %}
+{% if s.show_trailer and s.trailer %}<div>{% include "homepage/embed.html" with src="https://www.youtube-nocookie.com/embed/"|add:s.trailer|add:"?autoplay=1" label=s.trailer_title|default:"Unser Trailer" img="b-bald" %}</div>{% endif %}</section>{% endif %}
+
+{% if articles %}<section class="tint"><div class="wrap block"><div class="head"><h2>Blog</h2><a href="/blog">Alle Artikel</a></div><div class="grid three">{% for a in articles %}{% include "homepage/article_card.html" %}{% endfor %}</div></div></section>{% endif %}
+
+{% if partners %}<section class="wrap block"><div class="head"><h2>Unsere Partner <span class="ad">Werbung</span></h2><a href="/unsere-partner">Alle Partner</a></div>
+<div class="grid deals">{% for p in partners %}<a href="{{ p.url|affiliate:s.joel_url }}" target="_blank" rel="noopener sponsored"><img src="{{ p.image|bild }}" alt="" loading="lazy"><div><h3>{{ p.name }}</h3><p>{{ p.short }}</p></div></a>{% endfor %}</div></section>{% endif %}
+{% endblock %}{% block ad %}{% endblock %}

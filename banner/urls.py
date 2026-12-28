@@ -21,4 +21,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('banner_app.urls')),
     path('', include('vertraege.urls')),
+    path('', include('homepage.cms_urls')),
+    path('', include('homepage.urls')),
 ]
+
+handler404 = 'homepage.views.not_found'

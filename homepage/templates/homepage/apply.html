@@ -1,0 +1,8 @@
+{% extends "homepage/base.html" %}{% load static %}
+{% block crumbs %}<nav class="crumbs" aria-label="Pfad"><a href="/projekte">Projekte</a> / <a href="/projekte/ls25">LS25</a></nav>{% endblock %}
+{% block lead %}{% if form %}<p>{{ s.apply_text }}</p>{% endif %}{% endblock %}
+{% block content %}{% if form %}<div class="detail"><img class="natural" src="{% static 'homepage/img/rp-bewerbung.webp' %}" alt="Plakat: LS25 RP-Projekt, jetzt bewerben"><div class="prose">{% if s.roles %}<h2>Diese Rollen suchen wir</h2><dl>{% for name, info in s.roles %}<dt>{{ name }}</dt><dd>{{ info }}</dd>{% endfor %}</dl>{% endif %}{% if s.requirements %}<h2>Das brauchst du</h2><ul>{% for r in s.requirements %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}</div></div>{% endif %}
+<div class="apply-form" id="formular">{% if sent %}<div class="sent" role="status"><h2>Danke für deine Bewerbung</h2><p>Sie ist bei uns angekommen. Wir melden uns auf Discord bei dir.</p>{% if s.discord %}<p><a href="{{ s.discord }}" target="_blank" rel="noopener">Zu unserem Discord</a></p>{% endif %}</div>
+{% elif form %}<h2>Bewerbung</h2>{% include "homepage/form.html" with note="Wir nutzen deine Angaben nur für deine Bewerbung." %}
+<p class="note">Lieber direkt? Bewirb dich per <a href="mailto:{{ s.email }}">E-Mail</a> oder per Nachricht auf <a href="{{ s.discord }}" target="_blank" rel="noopener">Discord</a>.</p>
+{% else %}<h2>Zurzeit suchen wir niemanden</h2><p>Sobald wieder Rollen frei sind, steht es hier und auf unserem Discord.</p><div class="actions">{% if s.discord %}<a class="btn" href="{{ s.discord }}" target="_blank" rel="noopener">Zu unserem Discord</a>{% endif %}<a class="btn dark" href="/projekte/ls25">LS25-Projekte ansehen</a></div>{% endif %}</div>{% endblock %}

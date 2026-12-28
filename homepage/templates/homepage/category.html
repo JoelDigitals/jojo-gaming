@@ -1,0 +1,5 @@
+{% extends "homepage/base.html" %}
+{% block crumbs %}<nav class="crumbs" aria-label="Pfad"><a href="/projekte">Projekte</a></nav>{% endblock %}
+{% block lead %}{% if category.name != category.title %}<p>{{ category.name }}</p>{% endif %}{% endblock %}
+{% block content %}{% if running %}<div class="grid three">{% for p in running %}{% include "homepage/project_card.html" %}{% endfor %}</div>{% endif %}
+{% if done %}<h2>{% if running %}Beendete Projekte{% else %}Alle Projekte hier sind beendet{% endif %}</h2><div class="grid three">{% for p in done %}{% include "homepage/project_card.html" %}{% endfor %}</div>{% endif %}{% endblock %}

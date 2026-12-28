@@ -1,0 +1,3 @@
+{% extends "homepage/base.html" %}{% load static homepage %}
+{% block content %}<div class="grid three cats">{% for k in categories %}<a class="cat" href="{{ k.path }}">{% if k.img %}<img src="{{ k.img|bild }}" alt="{{ k.name }}" loading="lazy">{% else %}<strong>{{ k.title }}</strong>{% endif %}<span>{{ k.count }} {{ k.count|pluralize:"Projekt,Projekte" }}</span></a>{% endfor %}</div>
+<h2>Aktuell und in Planung</h2><div class="grid three">{% for p in running %}{% include "homepage/project_card.html" %}{% endfor %}</div>{% endblock %}

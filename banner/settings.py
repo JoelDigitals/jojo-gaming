@@ -45,8 +45,12 @@ DEBUG = env('DEBUG', 'False').lower() in ('true', '1')
 SECRET_KEY = env('SECRET_KEY')
 
 ALLOWED_HOSTS = [host.strip() for host in env(
-    'ALLOWED_HOSTS', 'jojo-gaming.onrender.com,localhost,127.0.0.1').split(',') if host.strip()]
+    'ALLOWED_HOSTS', 'team-jojo-gaming.de,.team-jojo-gaming.de,jojo-gaming.onrender.com,'
+                     '.localhost,127.0.0.1').split(',') if host.strip()]
 
+# Öffentliche Homepage und Subdomain für den Teambereich (siehe middleware.py)
+SITE_URL = env('SITE_URL', 'https://www.team-jojo-gaming.de').rstrip('/')
+TEAM_HOST = env('TEAM_HOST', 'team.team-jojo-gaming.de')
 
 # Application definition
 
@@ -59,11 +63,13 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'banner_app',
     'vertraege',
+    'homepage',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'banner.middleware.TeamHostMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -72,7 +78,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# Nur Startseite und Banner dürfen eingebettet werden (siehe banner_app/views.py).
+# Nur Teambereich und Banner dürfen eingebettet werden (siehe banner_app/views.py).
 X_FRAME_OPTIONS = 'DENY'
 
 if ON_RENDER:
@@ -155,9 +161,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 WHITENOISE_USE_FINDERS = True
+WHITENOISE_MAX_AGE = 0 if DEBUG else 3600
 
 LOGIN_URL = 'vertraege:login'
-LOGIN_REDIRECT_URL = 'vertraege:list'
+LOGIN_REDIRECT_URL = 'home'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

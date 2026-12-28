@@ -1,0 +1,1 @@
+{% load static homepage %}<a class="tile" href="{{ a.url }}"><div class="thumb top"><img src="{{ a.image|bild }}" alt="" loading="lazy"></div><p class="date"><time datetime="{{ a.date|date:'Y-m-d' }}">{{ a.date|date:"d.m.Y" }}</time>{% if a.ad %} <span class="ad">Werbung</span>{% endif %}</p><h3>{{ a.title }}</h3><p>{{ a.short }}</p></a>

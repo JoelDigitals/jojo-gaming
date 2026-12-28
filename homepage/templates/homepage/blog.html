@@ -1,0 +1,4 @@
+{% extends "homepage/base.html" %}
+{% block lead %}<p>Auf unserem Blog seid ihr immer über unsere Pläne informiert.</p>{% endblock %}
+{% block content %}<div class="grid three">{% for a in articles %}{% include "homepage/article_card.html" %}{% endfor %}</div>
+<p class="after"><a href="https://sites.google.com/view/jojo-gaming-team" target="_blank" rel="noopener">Zum alten Blog</a></p>{% endblock %}

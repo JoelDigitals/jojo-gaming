@@ -1,0 +1,3 @@
+{% extends "homepage/base.html" %}
+{% block lead %}<p><span class="ad">Werbung</span> Das sind Partnerlinks. Wenn du darüber kaufst, können wir eine Provision erhalten.</p>{% endblock %}
+{% block content %}{% for name, items in groups %}<h2>{{ name }}</h2><ul class="shop">{% for x in items %}<li><a href="{{ x.url }}" target="_blank" rel="noopener sponsored"><strong>{{ x.title }}</strong><span>{{ x.info }}</span></a></li>{% endfor %}</ul>{% endfor %}{% endblock %}
