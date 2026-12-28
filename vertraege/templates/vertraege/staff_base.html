@@ -1,0 +1,9 @@
+{% extends "vertraege/base.html" %}{% load static %}
+{% block width %}{% endblock %}
+{% block topbar %}<nav class="topbar"><div>
+<strong>Jojo Gaming Team</strong>
+<a href="{% url 'vertraege:list' %}">Verträge</a>
+{% if user.is_superuser %}<a href="{% url 'vertraege:team' %}">Mitarbeiter</a>{% endif %}
+<form method="post" action="{% url 'vertraege:logout' %}">{% csrf_token %}<button class="btn link">Abmelden ({{ user.username }})</button></form>
+</div></nav>{% endblock %}
+{% block scripts %}<script src="{% static 'vertraege/staff.js' %}"></script>{% endblock %}

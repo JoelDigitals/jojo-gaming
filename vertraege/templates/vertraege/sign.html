@@ -1,0 +1,25 @@
+{% extends "vertraege/base.html" %}{% load static %}
+{% block title %}Vertrag unterschreiben{% endblock %}
+{% block content %}
+<h1>Hallo {{ contract.signer_first_name }}, dein Vertrag ist bereit</h1>
+<p>Bitte lies den Vertrag vollständig. Unterschreiben kannst du ihn darunter bis {{ contract.valid_until|date:"d.m.Y" }}.</p>
+{% if form.errors %}<div class="message error" role="alert">Es fehlen noch Angaben. Bitte prüfe die markierten Felder.</div>{% endif %}
+{% include "vertraege/paper.html" %}
+<p class="muted">Für die erstgenannte Vertragspartei verbindlich angeboten von {{ contract.company_signer_name }} am {{ contract.sent_at|date:"d.m.Y" }}.</p>
+<form method="post" class="card">{% csrf_token %}<h2>Unterschreiben</h2>
+<div class="grid"><div class="field"><label for="vorname">Vorname</label><input id="vorname" value="{{ contract.signer_first_name }}" readonly></div>
+{% include "vertraege/field.html" with field=form.last_name %}{% include "vertraege/field.html" with field=form.birth_date %}</div>
+{% include "vertraege/pad.html" with field=form.signature label="Deine Unterschrift" %}
+<label class="check">{{ form.accept_contract }}<span>Ich habe den Vertrag vollständig gelesen und nehme ihn an. Ich bin einverstanden, dass er elektronisch geschlossen wird.</span></label>{{ form.accept_contract.errors }}
+<label class="check">{{ form.accept_identity }}<span>Ich bin die genannte Person und meine Angaben sind richtig.</span></label>{{ form.accept_identity.errors }}
+<div class="guardian" data-today="{% now 'Y-m-d' %}" hidden><h2>Zustimmung einer erziehungsberechtigten Person</h2>
+<p>Du bist unter 18. Deshalb muss auch eine erziehungsberechtigte Person den Vertrag lesen und selbst unterschreiben.</p>
+{% include "vertraege/field.html" with field=form.guardian_name %}
+{% include "vertraege/pad.html" with field=form.guardian_signature label="Unterschrift der erziehungsberechtigten Person" %}
+<label class="check">{{ form.guardian_accept }}<span>Ich habe den Vertrag gelesen und stimme ihm als gesetzliche Vertretung zu. Ich bin allein sorgeberechtigt oder handle mit Einverständnis des anderen sorgeberechtigten Elternteils.</span></label>{{ form.guardian_accept.errors }}</div>
+<button class="btn big">Vertrag verbindlich unterschreiben</button>
+<p class="help">Zum Nachweis speichern wir deine Angaben, die Unterschrift, den Zeitpunkt, deine IP-Adresse und die Browserkennung zusammen mit dem Vertrag.</p></form>
+<details class="card"><summary>Ich möchte den Vertrag nicht unterschreiben</summary>
+<form method="post" action="{% url 'vertraege:decline' contract.token %}">{% csrf_token %}{% include "vertraege/field.html" with field=decline_form.reason %}<button class="btn danger">Vertrag ablehnen</button></form></details>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vertraege/signature.js' %}"></script>{% endblock %}

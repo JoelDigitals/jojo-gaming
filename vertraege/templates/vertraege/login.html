@@ -1,0 +1,6 @@
+{% extends "vertraege/base.html" %}
+{% block title %}Anmelden{% endblock %}{% block width %}login{% endblock %}
+{% block content %}<div class="card"><h1>Mitarbeiter-Login</h1>
+<form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{{ form.non_field_errors }}
+{% include "vertraege/field.html" with field=form.username %}{% include "vertraege/field.html" with field=form.password %}
+<button class="btn big">Anmelden</button></form></div>{% endblock %}

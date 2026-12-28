@@ -1,0 +1,27 @@
+{% extends "vertraege/staff_base.html" %}
+{% block title %}Vertrag bearbeiten{% endblock %}
+{% block content %}
+<h1>{% if contract %}Entwurf bearbeiten{% else %}Neuer Vertrag{% endif %}</h1>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+<div class="card"><div class="grid">
+{% include "vertraege/field.html" with field=form.title %}{% include "vertraege/field.html" with field=form.signer_first_name %}
+{% include "vertraege/field.html" with field=form.valid_until %}</div>
+{% include "vertraege/field.html" with field=form.company_party %}
+<label class="check">{{ form.require_code }}<span>{{ form.require_code.label }}<br><span class="muted">{{ form.require_code.help_text }}</span></span></label></div>
+<div class="card"><h2 id="text-label">Vertragstext</h2>{{ form.body_html.errors }}
+<div hidden>{{ form.body_html }}</div>
+<div class="editor" data-editor><div class="toolbar" role="toolbar" aria-label="Formatierung">
+<select aria-label="Absatzformat"><option value="p">Text</option><option value="h1">Überschrift 1</option><option value="h2">Überschrift 2</option><option value="h3">Überschrift 3</option><option value="blockquote">Eingerückt</option></select>
+<button type="button" data-command="bold" data-state title="Fett" aria-label="Fett"><b>F</b></button>
+<button type="button" data-command="italic" data-state title="Kursiv" aria-label="Kursiv"><i>K</i></button>
+<button type="button" data-command="underline" data-state title="Unterstrichen" aria-label="Unterstrichen"><u>U</u></button>
+<button type="button" data-command="strikeThrough" data-state title="Durchgestrichen" aria-label="Durchgestrichen"><s>S</s></button>
+<button type="button" data-command="insertUnorderedList" data-state>• Liste</button>
+<button type="button" data-command="insertOrderedList" data-state>1. Liste</button>
+<button type="button" data-command="insertHorizontalRule">Linie</button>
+<button type="button" data-command="removeFormat">Format entfernen</button>
+<button type="button" data-command="undo" title="Rückgängig" aria-label="Rückgängig">↶</button>
+<button type="button" data-command="redo" title="Wiederholen" aria-label="Wiederholen">↷</button></div>
+<div class="paper" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="text-label"></div></div></div>
+<div class="row"><button class="btn">Entwurf speichern</button><a class="btn plain" href="{% if contract %}{% url 'vertraege:detail' contract.pk %}{% else %}{% url 'vertraege:list' %}{% endif %}">Abbrechen</a></div>
+</form>{% endblock %}

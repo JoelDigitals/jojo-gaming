@@ -1,0 +1,18 @@
+{% load static %}<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Verträge{% endblock %} – Jojo Gaming Team</title>
+<link rel="stylesheet" href="{% static 'vertraege/app.css' %}">
+</head>
+<body>
+{% block topbar %}<div class="topbar"><div><strong>Jojo Gaming Team</strong></div></div>{% endblock %}
+<main class="{% block width %}narrow{% endblock %}">
+{% for message in messages %}<div class="message {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "vertraege/staff_base.html" %}
+{% block title %}Mitarbeiter{% endblock %}
+{% block content %}<h1>Mitarbeiter</h1>
+<div class="card table-wrap"><table><thead><tr><th>Benutzername</th><th>Name</th><th>Status</th><th></th></tr></thead><tbody>
+{% for m in members %}<tr><td>{{ m.username }}</td><td>{{ m.get_full_name }}</td><td>{% if not m.is_active %}Gesperrt{% elif m.is_superuser %}Administrator{% else %}Aktiv{% endif %}</td>
+<td>{% if not m.is_superuser %}<form method="post" action="{% url 'vertraege:team_toggle' m.pk %}">{% csrf_token %}<button class="btn plain">{% if m.is_active %}Sperren{% else %}Entsperren{% endif %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<section class="card"><h2>Zugang anlegen</h2><form method="post">{% csrf_token %}{{ form.non_field_errors }}<div class="grid">
+{% for field in form.visible_fields %}{% if field.name != 'usable_password' %}{% include "vertraege/field.html" %}{% endif %}{% endfor %}</div><button class="btn">Zugang anlegen</button></form></section>{% endblock %}

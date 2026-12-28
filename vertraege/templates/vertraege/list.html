@@ -1,0 +1,14 @@
+{% extends "vertraege/staff_base.html" %}
+{% block content %}
+<div class="head"><h1>Verträge</h1><a class="btn" href="{% url 'vertraege:create' %}">Neuer Vertrag</a></div>
+<form class="row card" role="search">
+<input type="search" name="q" value="{{ query }}" placeholder="Name oder Titel suchen" aria-label="Name oder Titel suchen">
+<select name="status" aria-label="Status"><option value="">Alle</option>{% for key, label in statuses %}<option value="{{ key }}"{% if key == status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<button class="btn plain">Suchen</button></form>
+<div class="card table-wrap">{% if contracts %}<table>
+<thead><tr><th>Person</th><th>Geburtsdatum</th><th>Vertrag</th><th>Status</th><th>Frist</th><th>Erstellt</th></tr></thead><tbody>
+{% for c in contracts %}<tr><td>{{ c.signer_name }}</td><td>{% if c.signer_birth_date %}{{ c.signer_birth_date|date:"d.m.Y" }}{% else %}<span class="muted">offen</span>{% endif %}</td><td><a href="{% url 'vertraege:detail' c.pk %}">{{ c.title }}</a></td>
+<td><span class="status {{ c.status_key }}">{{ c.status_label }}</span></td><td>{{ c.valid_until|date:"d.m.Y" }}</td>
+<td>{{ c.created_at|date:"d.m.Y" }}<br><span class="muted">{% firstof c.created_by.get_full_name c.created_by.username %}</span></td></tr>{% endfor %}
+</tbody></table>{% else %}<p>{% if query or status %}Keine passenden Verträge gefunden.{% else %}Noch keine Verträge. Lege oben den ersten an.{% endif %}</p>{% endif %}</div>
+{% endblock %}

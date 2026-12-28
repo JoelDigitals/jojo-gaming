@@ -1,0 +1,9 @@
+{% extends "vertraege/base.html" %}
+{% block title %}Vertrag{% endblock %}
+{% block content %}<div class="card">
+{% if contract.status == 'signed' %}<h1>Vertrag unterschrieben</h1><p>Der Vertrag wurde am {{ contract.signed_at|date:"d.m.Y" }} um {{ contract.signed_at|date:"H:i" }} Uhr unterschrieben. Lade dir deine Ausfertigung herunter und bewahre sie auf.</p>
+<a class="btn" href="{% url 'vertraege:sign_pdf' contract.token %}">PDF herunterladen</a>
+{% elif contract.status == 'declined' %}<h1>Vertrag abgelehnt</h1><p>Du hast den Vertrag abgelehnt. Es ist kein Vertrag zustande gekommen.</p>
+{% elif contract.status == 'withdrawn' %}<h1>Vertrag zurückgezogen</h1><p>Dieser Vertrag kann nicht mehr unterschrieben werden. Bei Fragen melde dich bei uns.</p>
+{% else %}<h1>Frist abgelaufen</h1><p>Der Vertrag konnte bis {{ contract.valid_until|date:"d.m.Y" }} unterschrieben werden. Melde dich bei uns, wenn du einen neuen Link brauchst.</p>{% endif %}</div>
+{% if contract.status == 'signed' %}{% include "vertraege/paper.html" %}{% endif %}{% endblock %}

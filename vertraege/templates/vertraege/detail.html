@@ -1,0 +1,36 @@
+{% extends "vertraege/staff_base.html" %}
+{% block title %}{{ contract.title }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ contract.title }}</h1><span class="status {{ contract.status_key }}">{{ contract.status_label }}</span> · {{ contract.signer_name }}</div>
+<div class="row">{% if contract.status == 'draft' %}<a class="btn plain" href="{% url 'vertraege:edit' contract.pk %}">Bearbeiten</a>{% endif %}
+{% if contract.status == 'signed' %}<a class="btn" href="{% url 'vertraege:pdf' contract.pk %}">PDF herunterladen</a>{% endif %}
+<form method="post" action="{% url 'vertraege:action' contract.pk 'duplizieren' %}">{% csrf_token %}<button class="btn plain">Duplizieren</button></form></div></div>
+{% if not intact %}<div class="message error" role="alert">Achtung: Die Prüfsummen stimmen nicht. Vertrag oder Protokoll wurden nachträglich in der Datenbank verändert.</div>{% endif %}
+
+{% if contract.status != 'draft' and contract.status != 'withdrawn' %}<section class="card"><h2>Link für {{ contract.signer_first_name }}</h2>
+<div class="row"><input id="link" readonly value="{{ sign_url }}" aria-label="Link"><button type="button" class="btn" data-copy="link">Link kopieren</button></div>
+{% if contract.require_code %}<p>Zugangscode: <strong class="hash">{{ contract.access_code }}</strong>{% if contract.code_locked %} <span class="status expired">Nach zu vielen Fehlversuchen gesperrt</span>{% endif %}</p>
+<p class="muted">Schicke den Code auf einem anderen Weg als den Link, zum Beispiel Link per E-Mail und Code per Telefon.</p>
+<form method="post" action="{% url 'vertraege:action' contract.pk 'neuer-code' %}">{% csrf_token %}<button class="btn plain">Neuen Code erzeugen</button></form>{% endif %}</section>{% endif %}
+
+<section class="card"><h2>Angaben</h2><dl>
+<dt>Vertragspartner</dt><dd>{{ contract.signer_name }}</dd>
+{% if contract.signer_birth_date %}<dt>Geburtsdatum</dt><dd>{{ contract.signer_birth_date|date:"d.m.Y" }}</dd>{% endif %}
+{% if contract.guardian_name %}<dt>Gesetzliche Vertretung</dt><dd>{{ contract.guardian_name }}</dd>{% endif %}
+<dt>Frist</dt><dd>{{ contract.valid_until|date:"d.m.Y" }}</dd>
+{% if contract.sent_at %}<dt>Freigegeben von</dt><dd>{{ contract.company_signer_name }}, {{ contract.sent_at|date:"d.m.Y H:i" }}</dd>{% endif %}
+{% if contract.signed_at %}<dt>Unterschrieben am</dt><dd>{{ contract.signed_at|date:"d.m.Y H:i" }}</dd>
+<dt>Prüfsumme Vertrag</dt><dd class="hash">{{ contract.document_hash }}</dd><dt>Prüfsumme PDF</dt><dd class="hash">{{ contract.pdf_sha256 }}</dd>{% endif %}</dl></section>
+
+{% include "vertraege/paper.html" %}
+
+{% if contract.status == 'draft' %}<section class="card"><h2>Link freigeben</h2>
+<p class="muted">Damit bietest du den Vertrag im Namen unserer Vertragspartei verbindlich an. Danach kann er nicht mehr geändert werden.</p>
+<form method="post" action="{% url 'vertraege:action' contract.pk 'senden' %}">{% csrf_token %}{{ send_form.non_field_errors }}
+{% include "vertraege/field.html" with field=send_form.company_signer_name %}
+<button class="btn">Verbindlich freigeben und Link erzeugen</button></form></section>
+<form method="post" action="{% url 'vertraege:action' contract.pk 'loeschen' %}" data-confirm="Diesen Entwurf endgültig löschen?">{% csrf_token %}<button class="btn danger">Entwurf löschen</button></form>{% endif %}
+{% if events %}<section class="card table-wrap"><h2>Protokoll</h2><table class="events"><thead><tr><th>Zeitpunkt</th><th>Ereignis</th><th>Person</th><th>IP-Adresse / Gerät</th></tr></thead><tbody>
+{% for e in events %}<tr><td>{{ e.created_at|date:"d.m.Y H:i:s" }}</td><td>{{ e.text }}</td><td>{{ e.actor }}</td><td>{{ e.ip }}<br><span class="muted">{{ e.user_agent }}</span></td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% if contract.status == 'sent' %}<form method="post" action="{% url 'vertraege:action' contract.pk 'zurueckziehen' %}" data-confirm="Vertrag zurückziehen? Der Link kann dann nicht mehr unterschrieben werden.">{% csrf_token %}<button class="btn danger">Vertrag zurückziehen</button></form>{% endif %}
+{% endblock %}

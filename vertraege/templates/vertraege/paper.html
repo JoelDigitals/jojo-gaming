@@ -1,0 +1,6 @@
+<article class="paper">
+<header><h1>{{ contract.title }}</h1>
+<p><strong>zwischen</strong></p><p>{{ contract.company_party|linebreaksbr }}</p>
+<p><strong>und</strong></p><p>{{ contract.signer_name }}{% if contract.signer_birth_date %}, geboren am {{ contract.signer_birth_date|date:"d.m.Y" }}{% endif %}</p></header>
+{{ contract.body_html|safe }}
+</article>

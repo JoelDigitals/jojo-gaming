@@ -1,0 +1,6 @@
+{% extends "vertraege/base.html" %}
+{% block title %}Vertrag öffnen{% endblock %}{% block width %}login{% endblock %}
+{% block content %}<div class="card"><h1>Vertrag öffnen</h1>
+{% if contract.code_locked %}<p>Nach zu vielen Fehlversuchen ist der Zugang gesperrt. Bitte lass dir von uns einen neuen Code geben.</p>
+{% else %}<p>Gib den Zugangscode ein, den du von uns bekommen hast.</p><form method="post">{% csrf_token %}
+{% include "vertraege/field.html" with field=form.code %}<button class="btn big">Vertrag öffnen</button></form>{% endif %}</div>{% endblock %}

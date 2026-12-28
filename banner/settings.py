@@ -10,27 +10,42 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
+import sys
 from pathlib import Path
+
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+# Alle Einstellungen kommen aus Umgebungsvariablen. Lokal stehen sie in der
+# Datei .env, auf Render unter "Environment". Vorlage: .env.example
+load_dotenv(BASE_DIR / '.env')
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-%1m+8a*o3a+*k-v%0n9u0%4&24q4rflh360l8&w6jlc4j=@t3w'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+def env(name, default=None):
+    value = os.environ.get(name, '').strip() or default
+    if value is None:
+        raise ImproperlyConfigured(f'{name} fehlt. Bitte in der .env bzw. auf Render eintragen.')
+    return value
 
-ALLOWED_HOSTS = [
-    'jojo-gaming.onrender.com',
-    'localhost',
-    '127.0.0.1',
-]
 
+TESTING = sys.argv[1:2] == ['test']
+
+# Render setzt die Umgebungsvariable RENDER automatisch.
+ON_RENDER = 'RENDER' in os.environ
+BEHIND_PROXY = ON_RENDER
+
+DEBUG = env('DEBUG', 'False').lower() in ('true', '1')
+
+SECRET_KEY = env('SECRET_KEY')
+
+ALLOWED_HOSTS = [host.strip() for host in env(
+    'ALLOWED_HOSTS', 'jojo-gaming.onrender.com,localhost,127.0.0.1').split(',') if host.strip()]
 
 
 # Application definition
@@ -43,10 +58,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'banner_app',
+    'vertraege',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -55,7 +72,13 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-X_FRAME_OPTIONS = 'ALLOWALL'
+# Nur Startseite und Banner dürfen eingebettet werden (siehe banner_app/views.py).
+X_FRAME_OPTIONS = 'DENY'
+
+if ON_RENDER:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 ROOT_URLCONF = 'banner.urls'
@@ -81,12 +104,18 @@ WSGI_APPLICATION = 'banner.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if TESTING:
+    # Tests laufen nie gegen die echte Datenbank.
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
+else:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            env('DATABASE_URL'), conn_max_age=0 if DEBUG else 600, conn_health_checks=True),
     }
-}
+    if DATABASES['default']['ENGINE'] == 'django.db.backends.postgresql':
+        DATABASES['default'].setdefault('OPTIONS', {}).setdefault('sslmode', 'require')
+        # Nötig, falls der Supabase-Pooler im Transaction-Modus (Port 6543) benutzt wird.
+        DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 
 
 # Password validation
@@ -111,9 +140,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'de'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Europe/Berlin'
 
 USE_I18N = True
 
@@ -123,7 +152,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+WHITENOISE_USE_FINDERS = True
+
+LOGIN_URL = 'vertraege:login'
+LOGIN_REDIRECT_URL = 'vertraege:list'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
