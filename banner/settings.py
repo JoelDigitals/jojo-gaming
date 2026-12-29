@@ -48,8 +48,9 @@ ALLOWED_HOSTS = [host.strip() for host in env(
     'ALLOWED_HOSTS', 'team-jojo-gaming.de,.team-jojo-gaming.de,jojo-gaming.onrender.com,'
                      '.localhost,127.0.0.1').split(',') if host.strip()]
 
+# Zwischen www und der Adresse ohne www leitet Render um, nicht Django (sonst Endlosschleife).
 # Öffentliche Homepage und Subdomain für den Teambereich (siehe middleware.py)
-SITE_URL = env('SITE_URL', 'https://www.team-jojo-gaming.de').rstrip('/')
+SITE_URL = env('SITE_URL', 'https://team-jojo-gaming.de').rstrip('/')
 TEAM_HOST = env('TEAM_HOST', 'team.team-jojo-gaming.de')
 
 # Application definition

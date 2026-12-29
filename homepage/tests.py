@@ -65,7 +65,7 @@ class HomepageTests(TestCase):
     def test_streamers_and_404(self):
         self.assertContains(self.client.get('/streamer'), Streamer.objects.last().name)
         self.assertEqual(self.client.get('/gibt-es-nicht').status_code, 404)
-        self.assertContains(self.client.get('/sitemap.xml'), '<loc>https://www.team-jojo-gaming.de/streamer</loc>')
+        self.assertContains(self.client.get('/sitemap.xml'), '<loc>https://team-jojo-gaming.de/streamer</loc>')
 
 
 class TeamAreaTests(TestCase):
@@ -410,7 +410,7 @@ class SearchEngineTests(TestCase):
             self.assertEqual(len(re.findall('<h1', html)), 1, url)
             self.assertIn('Organization', nodes)
             self.assertEqual('BreadcrumbList' in nodes, url != '/', url)
-            self.assertRegex(html, r'og:image" content="https://www\.team-jojo-gaming\.de/\S+"')
+            self.assertRegex(html, r'og:image" content="https://team-jojo-gaming\.de/\S+"')
 
     def test_page_specific_schema(self):
         item = Article.objects.public().first()
@@ -437,8 +437,10 @@ class SearchEngineTests(TestCase):
         self.assertNotContains(self.client.get('/'), 'content="noindex"')
 
     def test_one_address_for_the_homepage(self):
-        response = self.client.get('/blog?a=1', HTTP_HOST='team-jojo-gaming.de')
-        self.assertRedirects(response, 'https://www.team-jojo-gaming.de/blog?a=1', 301, fetch_redirect_response=False)
+        # Render leitet www um. Django darf nicht zusätzlich umleiten, sonst entsteht eine Schleife.
+        for host in ('team-jojo-gaming.de', 'www.team-jojo-gaming.de'):
+            response = self.client.get('/blog', HTTP_HOST=host)
+            self.assertContains(response, '<link rel="canonical" href="https://team-jojo-gaming.de/blog">')
 
     def test_llms_and_sitemap(self):
         text = self.client.get('/llms.txt').content.decode()

@@ -1,7 +1,4 @@
-from urllib.parse import urlsplit
-
 from django.conf import settings
-from django.http import HttpResponsePermanentRedirect
 
 # Seiten, die nicht in Suchmaschinen gehören.
 PRIVATE = ('/mitarbeiter/', '/intern/', '/vertrag/', '/admin/', '/banner/')
@@ -21,9 +18,6 @@ class TeamHostMiddleware:
         team = host in (settings.TEAM_HOST, 'team.localhost')
         if team:
             request.urlconf = 'banner.urls_team'
-        elif f'www.{host}' == urlsplit(settings.SITE_URL).hostname and request.method in ('GET', 'HEAD'):
-            # Die Homepage soll nur unter einer Adresse zu finden sein.
-            return HttpResponsePermanentRedirect(settings.SITE_URL + request.get_full_path())
         response = self.get_response(request)
         if team or request.path.startswith(PRIVATE):
             response['X-Robots-Tag'] = 'noindex, nofollow'
