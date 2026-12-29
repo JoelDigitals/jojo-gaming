@@ -376,3 +376,13 @@ class PrivacyTextTests(TestCase):
         for anchor in ('bewerbungen-fuer-unsere-projekte', 'digitale-vertraege-und-unterschriften'):
             self.assertIn(f'href="#{anchor}"', html)
             self.assertIn(f'id="{anchor}"', html)
+
+
+class MenuTests(TestCase):
+    def test_contact_replaces_more(self):
+        html = self.client.get('/').content.decode()
+        menu, rest = html.split('</nav>', 1)
+        self.assertIn('<a href="/kontakt">Kontakt</a>', menu)
+        self.assertNotIn('>Mehr<', menu)
+        for url in ('/rechtliches/impressum', '/rechtliches/datenschutz', '/intern/', '/projekte/sonstiges/jojo-gaming-talk'):
+            self.assertIn(f'href="{url}"', rest.split('<footer>')[1])

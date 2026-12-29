@@ -26,7 +26,7 @@
 <header class="site-header"><div class="wrap">
 <a class="brand" href="/"><img src="{% static 'homepage/img/icon.png' %}" width="50" height="50" alt=""><span>Jojo Gaming</span></a>
 <nav id="menu" aria-label="Hauptmenü"><ul>
-{% for label, url, children in c.NAV %}<li{% if children %} class="has-sub"{% endif %}>{% if url %}<a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>{% else %}<button type="button">{{ label }}</button>{% endif %}{% if children %}<ul>{% for name, child in children %}<li><a href="{{ child }}"{% if request.path == child %} aria-current="page"{% endif %}>{{ name }}</a></li>{% endfor %}</ul>{% endif %}</li>
+{% for label, url, children in c.NAV %}<li{% if children %} class="has-sub"{% endif %}><a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>{% if children %}<ul>{% for name, child in children %}<li><a href="{{ child }}"{% if request.path == child %} aria-current="page"{% endif %}>{{ name }}</a></li>{% endfor %}</ul>{% endif %}</li>
 {% endfor %}</ul></nav>
 {% if s.discord %}<a class="btn join" href="{{ s.discord }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="{% static 'homepage/icons.svg' %}#discord"/></svg>Discord</a>{% endif %}
 <button class="burger" aria-expanded="false" aria-controls="menu">Menü</button>

@@ -21,8 +21,5 @@ NAV = [
     ('Modlisten', '/modlisten/ls25', [('LS25', '/modlisten/ls25'), ('LS22', '/modlisten/ls22')]),
     ('Partner', '/unsere-partner', []),
     ('LS25 kaufen', '/farming-simulator/ls25-kaufen', []),
-    ('Mehr', '', [
-        ('Podcast', '/projekte/sonstiges/jojo-gaming-talk'), ('Kontakt', '/kontakt'),
-        ('Impressum', '/rechtliches/impressum'), ('Datenschutz', '/rechtliches/datenschutz'),
-        ('Team-Login', '/intern/')]),
+    ('Kontakt', '/kontakt', []),
 ]

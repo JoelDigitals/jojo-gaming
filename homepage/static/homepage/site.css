@@ -35,10 +35,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .site-header { position: sticky; top: 0; z-index: 20; background: var(--pine); color: #fff; } .site-header .wrap { display: flex; align-items: center; gap: 24px; min-height: 78px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; font-weight: 800; font-stretch: 115%; font-size: 1.25rem; text-decoration: none; white-space: nowrap; } .brand img { border-radius: 6px; }
 #menu { margin-left: auto; } #menu > ul { display: flex; } #menu li { position: relative; }
-#menu a, #menu button { display: block; padding: 14px 12px; border: 0; background: none; color: #fff; font: 600 1rem/1.4 Archivo, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
-#menu a:hover, #menu button:hover { color: #ffb765; } #menu > ul > li > a[aria-current] { box-shadow: inset 0 -3px var(--orange); }
+#menu a { display: block; padding: 14px 12px; border: 0; background: none; color: #fff; font: 600 1rem/1.4 Archivo, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
+#menu a:hover { color: #ffb765; } #menu > ul > li > a[aria-current] { box-shadow: inset 0 -3px var(--orange); }
 .has-sub > :first-child::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 8px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-#menu li ul { position: absolute; top: 100%; left: 0; min-width: 210px; padding: 8px 0; background: #fff; box-shadow: 0 10px 24px rgb(0 0 0 / .22); visibility: hidden; } #menu > ul > li:last-child ul { left: auto; right: 0; }
+#menu li ul { position: absolute; top: 100%; left: 0; min-width: 210px; padding: 8px 0; background: #fff; box-shadow: 0 10px 24px rgb(0 0 0 / .22); visibility: hidden; }
 #menu li:hover > ul, #menu li:focus-within > ul { visibility: visible; } #menu li li a { padding: 9px 18px; color: var(--text); font-weight: 500; } #menu li li a:hover { background: var(--tint); color: var(--link); } #menu li li a[aria-current] { color: var(--link); font-weight: 700; }
 .join { display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px; } .join svg { width: 20px; height: 20px; fill: currentColor; }
 .burger { display: none; padding: 10px 15px; border: 2px solid #fff; border-radius: 4px; background: none; color: #fff; font: 700 1rem/1.25 Archivo, sans-serif; cursor: pointer; } .burger[aria-expanded=true] { background: #fff; color: var(--pine); }
@@ -88,7 +88,7 @@ footer { background: var(--pine); color: #fff; } .foot { display: grid; grid-tem
 
 @media (max-width: 1080px) {
   .burger { display: block; } .join { margin-left: auto; } .site-header .wrap { gap: 12px; }
-  #menu { display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - 78px); overflow-y: auto; padding: 4px 20px 24px; background: var(--pine); border-top: 1px solid rgb(255 255 255 / .2); } #menu.open { display: block; } #menu > ul { display: block; } #menu > ul > li { border-bottom: 1px solid rgb(255 255 255 / .2); } #menu a, #menu button { padding: 13px 0; } .has-sub > :first-child::after { display: none; }
+  #menu { display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - 78px); overflow-y: auto; padding: 4px 20px 24px; background: var(--pine); border-top: 1px solid rgb(255 255 255 / .2); } #menu.open { display: block; } #menu > ul { display: block; } #menu > ul > li { border-bottom: 1px solid rgb(255 255 255 / .2); } #menu a { padding: 13px 0; } .has-sub > :first-child::after { display: none; }
   #menu li ul { position: static; visibility: visible; display: grid; grid-template-columns: auto 1fr; gap: 0 28px; padding: 0 0 12px; background: none; box-shadow: none; } #menu li li a, #menu li li a[aria-current] { padding: 8px 0; color: #d5e4db; } #menu li li a:hover { background: none; color: #ffb765; }
   .events, .showcase, .media, .detail, .joel .wrap { grid-template-columns: 1fr; } .three { grid-template-columns: 1fr 1fr; } .foot { grid-template-columns: 1fr 1fr; } .foot > :first-child { grid-column: 1 / -1; } .partner { grid-template-columns: 180px 1fr; gap: 28px; } .legal-page { grid-template-columns: 1fr; gap: 28px; } .legal-page nav { position: static; display: flex; flex-wrap: wrap; } .legal-page nav a { border-left: 0; border-bottom: 3px solid var(--line); }
 }
