@@ -362,3 +362,17 @@ class ClosedApplicationTests(TestCase):
         self.assertEqual(articles.count(), 2)
         for article in articles:
             self.assertContains(self.client.get(iri_to_uri(article.path)), 'Die Bewerbung ist geschlossen.')
+
+
+class PrivacyTextTests(TestCase):
+    def test_privacy_text_covers_what_the_site_does(self):
+        body = TextPage.objects.get(key='datenschutz').body_html
+        self.assertEqual(sanitize(body), body)
+        for text in ('Render Services, Inc.', 'Supabase Pte. Ltd.', 'csrftoken', 'sessionid', 'Stand: 29. Dezember 2026',
+                     'setzen wir auf unserer Website nicht mehr ein', '<h2>Bewerbungen für unsere Projekte</h2>',
+                     '<h2>Digitale Verträge und Unterschriften</h2>', 'Ihre E-Mail-Adresse, den Betreff'):
+            self.assertEqual(body.count(text), 1, text)
+        html = self.client.get('/rechtliches/datenschutz').content.decode()
+        for anchor in ('bewerbungen-fuer-unsere-projekte', 'digitale-vertraege-und-unterschriften'):
+            self.assertIn(f'href="#{anchor}"', html)
+            self.assertIn(f'id="{anchor}"', html)
