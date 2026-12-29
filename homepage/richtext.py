@@ -17,7 +17,7 @@ class _WebSanitizer(_Sanitizer):
             return super().handle_starttag('h2' if tag == 'h1' else tag, attrs)
         attrs = dict(attrs)
         if tag == 'img':
-            src = attrs.get('src') or ''
+            src = re.sub(r'\?v=[0-9a-f]+$', '', attrs.get('src') or '')  # Prüfsumme aus banner/staticfiles.py
             if IMAGE.match(src):
                 self._ensure_block()
                 self.out.append(f'<img src="{src}" alt="{escape(attrs.get("alt") or "")}" loading="lazy">')

@@ -40,7 +40,8 @@ TESTING = sys.argv[1:2] == ['test']
 ON_RENDER = 'RENDER' in os.environ
 BEHIND_PROXY = ON_RENDER
 
-DEBUG = env('DEBUG', 'False').lower() in ('true', '1')
+# Auf Render immer aus: Der Debug-Modus zeigt Besuchern interne Daten und macht die Seite langsam.
+DEBUG = not ON_RENDER and env('DEBUG', 'False').lower() in ('true', '1')
 
 SECRET_KEY = env('SECRET_KEY')
 
@@ -71,6 +72,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'banner.middleware.TeamHostMiddleware',
+    'banner.middleware.PageCacheMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -125,6 +127,23 @@ else:
         DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 
 
+# Fertige Seiten der Homepage bleiben kurz im Arbeitsspeicher (siehe middleware.py).
+PAGE_CACHE_SECONDS = 0 if DEBUG or TESTING else 60
+CACHES = {
+    'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+    'pages': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'pages'},
+}
+
+# Ohne Debug-Modus schreibt Django Fehler sonst nirgends hin. So stehen sie im Log auf Render.
+if not DEBUG and not TESTING:
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {'log': {'class': 'logging.StreamHandler', 'level': 'ERROR'}},
+        'loggers': {'django': {'handlers': ['log']}},
+    }
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -162,7 +181,12 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 WHITENOISE_USE_FINDERS = True
-WHITENOISE_MAX_AGE = 0 if DEBUG else 3600
+# Die Adressen enthalten eine Prüfsumme (siehe staticfiles.py), deshalb dürfen Browser die Dateien lange behalten.
+WHITENOISE_MAX_AGE = 0 if DEBUG else 60 * 60 * 24 * 30
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'banner.staticfiles.VersionedStorage'},
+}
 
 LOGIN_URL = 'vertraege:login'
 LOGIN_REDIRECT_URL = 'home'

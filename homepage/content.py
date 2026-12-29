@@ -3,6 +3,10 @@
 APPLY = '/projekte/ls25/ls25-rp-projekt-bewerbung'
 STUDIOS = 'https://www.studios-jojo-gaming.de/mods/'
 
+# Besucherstatistik, wird erst nach Zustimmung im Cookie-Banner geladen (site.js).
+INSIGHTS_URL = 'https://jds-search.de/static/js/insights.js'
+INSIGHTS_SITE = '400ec16496f315fe'
+
 CATEGORIES = [
     {'key': 'ls25', 'title': 'LS25', 'name': 'Landwirtschafts-Simulator 25', 'img': 'ls25-logo'},
     {'key': 'ls22', 'title': 'LS22', 'name': 'Landwirtschafts-Simulator 22', 'img': 'ls22-logo'},

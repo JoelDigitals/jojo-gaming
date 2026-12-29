@@ -20,3 +20,31 @@ document.querySelectorAll('.embed').forEach((box) => {
     frame.focus();
   });
 });
+
+// Cookie-Banner: Die Statistik (JDS Insights) lädt erst nach Zustimmung
+const cookies = document.querySelector('.cookies');
+const CHOICE = 'cookie-auswahl';
+const readChoice = () => { try { return localStorage.getItem(CHOICE); } catch { return null; } };
+const saveChoice = (value) => { try { localStorage.setItem(CHOICE, value); } catch { /* Speicher gesperrt: beim nächsten Besuch erneut fragen */ } };
+let insightsLoaded = false;
+const loadInsights = () => {
+  if (insightsLoaded) return;
+  insightsLoaded = true;
+  const script = document.createElement('script');
+  script.src = cookies.dataset.insights;
+  script.dataset.site = cookies.dataset.site;
+  document.head.append(script);
+};
+cookies.querySelectorAll('[data-choice]').forEach((button) => {
+  button.addEventListener('click', () => {
+    saveChoice(button.dataset.choice);
+    cookies.hidden = true;
+    if (button.dataset.choice === 'ja') loadInsights();
+    else if (insightsLoaded) location.reload(); // beendet die laufende Statistik
+  });
+});
+const cookieOpen = document.querySelector('.cookie-open');
+cookieOpen.hidden = false;
+cookieOpen.addEventListener('click', () => { cookies.hidden = false; cookies.focus(); });
+if (readChoice() === 'ja') loadInsights();
+else if (readChoice() !== 'nein') cookies.hidden = false;

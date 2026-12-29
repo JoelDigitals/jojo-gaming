@@ -100,3 +100,11 @@ footer { background: var(--pine); color: #fff; } .foot { display: grid; grid-tem
 @media (max-width: 760px) { .contact-page { grid-template-columns: 1fr; gap: 44px; } }
 @media (max-width: 620px) { .pair { grid-template-columns: 1fr; } }
 @media (max-width: 370px) { #menu li ul { grid-template-columns: 1fr; } }
+
+/* Cookie-Banner */
+[hidden] { display: none !important; }
+.cookies { position: fixed; inset: auto 0 0; z-index: 30; max-height: 80dvh; overflow-y: auto; background: #fff; border-top: 4px solid var(--orange); box-shadow: 0 -8px 28px rgb(0 0 0 / .22); }
+.cookies .wrap { display: flex; align-items: center; gap: 16px 40px; padding-block: 20px; } .cookies h2 { font-size: 1.15rem; margin-bottom: 4px; } .cookies p { margin: 0; max-width: 46em; font-size: .97rem; line-height: 1.5; } .cookies .actions { flex: none; margin: 0; }
+.cookie-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .cookie-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { .cookies .wrap { flex-direction: column; align-items: stretch; } }
+@media (max-width: 620px) { .cookies .wrap { padding-block: 16px; } .cookies p { font-size: .92rem; } .cookies .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .cookies .btn { padding-inline: 8px; } }

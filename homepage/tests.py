@@ -5,8 +5,9 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
+from django.core.cache import caches
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from django.utils.encoding import iri_to_uri
 from PIL import Image
@@ -53,7 +54,7 @@ class HomepageTests(TestCase):
         for link in links:
             with self.subTest(link):
                 if link.startswith('/static/'):
-                    self.assertTrue(finders.find(link.removeprefix('/static/')))
+                    self.assertTrue(finders.find(link.removeprefix('/static/').partition('?')[0]))
                 else:
                     self.assertEqual(self.client.get(iri_to_uri(link), follow=True).status_code, 200)
 
@@ -184,6 +185,9 @@ class CmsTests(TestCase):
         clean = sanitize('<p onclick="x()"><a href="javascript:alert(1)">a</a><a href="//boese.de">b</a>'
                          '<img src="https://boese.de/x.png" onerror="x()"><img src="/medien/../x"></p><script>x</script>')
         self.assertEqual(clean, '<p>ab</p>')
+        image = '<img src="/static/homepage/img/logo.webp%s" alt="" loading="lazy">'
+        self.assertEqual(sanitize(image % '?v=1a2b3c4d'), sanitize(image % ''))
+        self.assertIn('logo.webp', sanitize(image % '?v=1a2b3c4d'))
         self.assertNotIn('"onx', sanitize('<p><a href=\'/x"onx=1\'>a</a></p>').replace('&quot;', ''))
         for data in ({'image': '../../settings'}, {'video': 'https://example.org/'}, {'body_html': '<p><br></p>'}):
             self.assertContains(self.client.post(self.base + 'blog/neu/', self.article(**data)), 'Noch nicht gespeichert')
@@ -370,7 +374,7 @@ class PrivacyTextTests(TestCase):
         body = TextPage.objects.get(key='datenschutz').body_html
         self.assertEqual(sanitize(body), body)
         for text in ('Render Services, Inc.', 'Supabase Pte. Ltd.', 'csrftoken', 'sessionid', 'Stand: 29. Dezember 2026',
-                     'setzen wir auf unserer Website nicht mehr ein', '<h2>Bewerbungen für unsere Projekte</h2>',
+                     'setzen wir auf unserer Website nicht mehr ein', '<strong>JDS Insights: </strong>', '„cookie-auswahl“', '<h2>Bewerbungen für unsere Projekte</h2>',
                      '<h2>Digitale Verträge und Unterschriften</h2>', 'Ihre E-Mail-Adresse, den Betreff'):
             self.assertEqual(body.count(text), 1, text)
         html = self.client.get('/rechtliches/datenschutz').content.decode()
@@ -449,4 +453,52 @@ class SearchEngineTests(TestCase):
         xml = self.client.get('/sitemap.xml').content.decode()
         self.assertIn('/haeufige-fragen</loc>', xml)
         self.assertIn('<lastmod>', xml)
+        self.assertRegex(xml, r'/rechtliches/impressum</loc><lastmod>\d{4}-\d\d-\d\d</lastmod>')
         self.assertNotIn('/soon', xml)
+
+
+class CookieBannerTests(TestCase):
+    def test_statistics_wait_for_consent(self):
+        for url in all_urls():
+            html = self.client.get(iri_to_uri(url)).content.decode()
+            self.assertRegex(html, r'<section class="cookies"[^>]* data-site="400ec16496f315fe" hidden>', url)
+            self.assertIn('class="cookie-open"', html, url)
+            self.assertNotIn('src="https://jds-search.de', html, url)
+
+
+class SpeedTests(TestCase):
+    def setUp(self):
+        caches['pages'].clear()
+        self.addCleanup(caches['pages'].clear)
+
+    def test_small_images_exist(self):
+        found = set()
+        for url in all_urls():
+            html = self.client.get(iri_to_uri(url)).content.decode()
+            for value in re.findall(r' srcset="([^"]+)"', html):
+                found |= {part.split()[0] for part in value.split(', ')}
+        self.assertTrue(any('/img/640/' in x for x in found))
+        for url in found:
+            path, _, version = url.partition('?v=')
+            self.assertTrue(finders.find(path.removeprefix('/static/')), url)
+            self.assertEqual(len(version), 8, url)
+
+    @override_settings(PAGE_CACHE_SECONDS=60)
+    def test_pages_are_cached_until_the_team_changes_something(self):
+        first = self.client.get('/')
+        with self.assertNumQueries(0):
+            second = self.client.get('/')
+        self.assertEqual(first.content, second.content)
+        self.assertEqual(second['X-Frame-Options'], 'DENY')
+        self.client.force_login(get_user_model().objects.create_user('mia', password='x', is_staff=True))
+        self.client.post('/mitarbeiter/homepage/einstellungen/hinweis/', {'notice_active': 'on', 'notice_text': 'Neu da'})
+        self.assertContains(self.client.get('/'), 'Neu da')
+
+    @override_settings(PAGE_CACHE_SECONDS=60)
+    def test_personal_pages_are_never_cached(self):
+        for url in ('/kontakt', '/mitarbeiter/login/', '/gibt-es-nicht', '/blog?seite=1'):
+            self.client.get(url)
+            self.assertIsNone(caches['pages'].get(url.partition('?')[0]), url)
+        # Die Startseite der Team-Subdomain darf nicht als Homepage erscheinen und umgekehrt.
+        self.client.get('/')
+        self.assertEqual(self.client.get('/', HTTP_HOST='team.team-jojo-gaming.de').status_code, 302)

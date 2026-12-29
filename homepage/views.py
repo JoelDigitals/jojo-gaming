@@ -161,10 +161,16 @@ def medium(request, sha):
 
 def sitemap(request):
     from .urls import FIXED
-    rows = [(path, None) for path in FIXED]
+    articles = [(item.path, max(item.date, item.updated_at.date())) for item in Article.objects.public()]
+    texts = {item.key: item.updated_at.date() for item in TextPage.objects.defer('body_html')}
+    changed = {'/rechtliches/impressum': texts.get('impressum'), '/rechtliches/datenschutz': texts.get('datenschutz'),
+               '/projekte/ets-2/ets2-speed-truckers/regelwerk': texts.get('regelwerk'),
+               '/projekte/sonstiges/jojo-gaming-talk': texts.get('podcast'),
+               '/blog': max((date for _, date in articles), default=None)}
+    rows = [(path, changed.get(path)) for path in FIXED]
     rows += [(path, None) for path in Project.objects.filter(
         visible=True, target='').values_list('path', flat=True)]
-    rows += [(item.path, max(item.date, item.updated_at.date())) for item in Article.objects.public()]
+    rows += articles
     xml = ''.join(f'<url><loc>{escape(schema.absolute(path))}</loc>'
                   f'{f"<lastmod>{changed.isoformat()}</lastmod>" if changed else ""}</url>' for path, changed in rows)
     return HttpResponse(
