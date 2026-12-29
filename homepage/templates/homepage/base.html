@@ -45,9 +45,6 @@
 <div><h2>Partner</h2><ul><li><a href="/unsere-partner">Unsere Partner</a></li><li><a href="/farming-simulator/ls25-kaufen">LS25 kaufen</a></li><li><a href="{{ s.joel_url }}" target="_blank" rel="noopener sponsored">Joel Digitals</a></li></ul></div>
 <div><h2>Rechtliches</h2><ul><li><a href="/rechtliches/impressum">Impressum</a></li><li><a href="/rechtliches/datenschutz">Datenschutz</a></li><li><button class="cookie-open" type="button" hidden>Cookie-Einstellungen</button></li><li><a href="/kontakt">Kontakt</a></li><li><a href="{% url 'home' %}">Team-Login</a></li></ul></div>
 </div><div class="wrap copyright"><span>© {% now "Y" %} Jojo Gaming Team</span><span>Homepage erstellt von <a href="{{ s.joel_url }}" target="_blank" rel="noopener sponsored">Joel Digitals</a></span></div></footer>
-<section class="cookies" aria-labelledby="cookies-titel" tabindex="-1" data-insights="{{ c.INSIGHTS_URL }}" data-site="{{ c.INSIGHTS_SITE }}" hidden><div class="wrap">
-<div><h2 id="cookies-titel">Cookies und Statistik</h2><p>Wir nutzen technisch notwendige Cookies. Mit deiner Zustimmung zählen wir außerdem mit JDS Insights, welche Seiten besucht werden. Du kannst deine Wahl unten auf jeder Seite unter „Cookie-Einstellungen“ ändern. <a href="/rechtliches/datenschutz">Datenschutz</a></p></div>
-<div class="actions"><button class="btn" type="button" data-choice="nein">Nur notwendige</button><button class="btn" type="button" data-choice="ja">Statistik erlauben</button></div>
-</div></section>
+{% include "homepage/cookies.html" %}
 </body>
 </html>

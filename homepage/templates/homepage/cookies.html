@@ -1,0 +1,11 @@
+{% load static %}<section class="cookies" aria-labelledby="cookies-titel" tabindex="-1" data-insights="{{ c.INSIGHTS_URL }}" data-site="{{ c.INSIGHTS_SITE }}" hidden>
+<div class="cookies-head"><img src="{% static 'homepage/img/icon.png' %}" width="40" height="40" alt=""><h2 id="cookies-titel">Deine Privatsphäre</h2></div>
+<p>Wir verwenden technisch notwendige Cookies, damit die Seite funktioniert. Mit deiner Einwilligung nutzen wir außerdem eine Besucherstatistik und laden Videos von YouTube. Die Einwilligung ist freiwillig und lässt sich jederzeit am Ende jeder Seite unter „Cookie-Einstellungen“ widerrufen.</p>
+<fieldset id="cookie-wahl" aria-label="Einstellungen" hidden>
+<div class="cookie-row"><div><h3 id="ck-notwendig">Notwendig</h3><p>Schutz der Formulare, Login im Teambereich und das Speichern deiner Auswahl.</p></div><span class="always">Immer aktiv</span></div>
+<div class="cookie-row"><div><h3 id="ck-statistik">Statistik</h3><p id="ck-statistik-info">JDS Insights von Joel Digitals zählt, welche Seiten besucht werden. Setzt keine Cookies.</p></div><input type="checkbox" role="switch" name="statistik" aria-labelledby="ck-statistik" aria-describedby="ck-statistik-info"></div>
+<div class="cookie-row"><div><h3 id="ck-medien">YouTube-Videos</h3><p id="ck-medien-info">Videos laden ohne weiteren Klick. Dabei gehen Daten wie deine IP-Adresse an Google, auch in die USA.</p></div><input type="checkbox" role="switch" name="medien" aria-labelledby="ck-medien" aria-describedby="ck-medien-info"></div>
+</fieldset>
+<div class="cookies-actions"><button class="btn" type="button" data-choice="nein">Nur notwendige</button><button class="btn" type="button" data-choice="alle">Alle akzeptieren</button><button class="btn dark" type="button" data-choice="auswahl" hidden>Auswahl speichern</button></div>
+<div class="cookies-foot"><button class="cookie-more" type="button" aria-expanded="false" aria-controls="cookie-wahl">Einstellungen anpassen</button><span><a href="/rechtliches/datenschutz">Datenschutz</a><a href="/rechtliches/impressum">Impressum</a></span></div>
+</section>

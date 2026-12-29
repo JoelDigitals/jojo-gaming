@@ -464,6 +464,11 @@ class CookieBannerTests(TestCase):
             self.assertRegex(html, r'<section class="cookies"[^>]* data-site="400ec16496f315fe" hidden>', url)
             self.assertIn('class="cookie-open"', html, url)
             self.assertNotIn('src="https://jds-search.de', html, url)
+            banner = html[html.index('<section class="cookies"'):]
+            for text in ('Nur notwendige', 'Alle akzeptieren', 'Auswahl speichern', 'href="/rechtliches/impressum"'):
+                self.assertIn(text, banner, url)
+            # Nichts darf vorausgewählt sein.
+            self.assertNotIn(' checked', banner, url)
 
 
 class SpeedTests(TestCase):
