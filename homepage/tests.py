@@ -1,4 +1,5 @@
 import io
+import json
 import re
 from datetime import timedelta
 
@@ -10,7 +11,7 @@ from django.utils import timezone
 from django.utils.encoding import iri_to_uri
 from PIL import Image
 
-from .models import Application, Article, Link, Medium, Message, Partner, Project, SiteSettings, Streamer, TextPage
+from .models import Application, Article, Faq, Link, Medium, Message, Partner, Project, SiteSettings, Streamer, TextPage
 from .richtext import sanitize
 from .urls import PAGES
 
@@ -68,7 +69,7 @@ class HomepageTests(TestCase):
 
 
 class TeamAreaTests(TestCase):
-    hosts = ('www.team-jojo-gaming.de', 'team-jojo-gaming.de', 'jojo-gaming.onrender.com')
+    hosts = ('www.team-jojo-gaming.de', 'jojo-gaming.onrender.com')
 
     def test_member_page_needs_login(self):
         for host, url in [('team.team-jojo-gaming.de', '/'), ('team.localhost', '/'),
@@ -131,7 +132,7 @@ class CmsTests(TestCase):
 
     def test_all_forms_open_and_save_unchanged(self):
         """Jeder übernommene Inhalt lässt sich öffnen und ohne Verlust speichern."""
-        for section in ('blog', 'events', 'projekte', 'streamer', 'partner', 'links', 'texte'):
+        for section in ('blog', 'events', 'projekte', 'streamer', 'partner', 'links', 'fragen', 'texte'):
             page = self.client.get(f'{self.base}{section}/')
             for url in set(re.findall(rf'href="({self.base}{section}/\d+/)"', page.content.decode())):
                 with self.subTest(url):
@@ -386,3 +387,64 @@ class MenuTests(TestCase):
         self.assertNotIn('>Mehr<', menu)
         for url in ('/rechtliches/impressum', '/rechtliches/datenschutz', '/intern/', '/projekte/sonstiges/jojo-gaming-talk'):
             self.assertIn(f'href="{url}"', rest.split('<footer>')[1])
+
+
+class SearchEngineTests(TestCase):
+    def schema(self, url):
+        html = self.client.get(iri_to_uri(url)).content.decode()
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        self.assertEqual(len(blocks), 1, url)
+        return html, {node['@type']: node for node in json.loads(blocks[0])['@graph']}
+
+    def test_every_page_has_unique_title_description_and_schema(self):
+        titles, descriptions = {}, {}
+        for url in all_urls():
+            html, nodes = self.schema(url)
+            title = re.search('<title>(.*?)</title>', html)[1]
+            description = re.search('name="description" content="(.*?)"', html)[1]
+            self.assertNotIn(title, titles, url)
+            titles[title] = url
+            if url != '/soon':
+                self.assertNotIn(description, descriptions, url)
+            descriptions[description] = url
+            self.assertEqual(len(re.findall('<h1', html)), 1, url)
+            self.assertIn('Organization', nodes)
+            self.assertEqual('BreadcrumbList' in nodes, url != '/', url)
+            self.assertRegex(html, r'og:image" content="https://www\.team-jojo-gaming\.de/\S+"')
+
+    def test_page_specific_schema(self):
+        item = Article.objects.public().first()
+        self.assertEqual(self.schema(item.path)[1]['BlogPosting']['headline'], item.title)
+        self.assertEqual(len(self.schema('/streamer')[1]['ItemList']['itemListElement']), Streamer.objects.count())
+        self.assertIn('PodcastSeries', self.schema('/projekte/sonstiges/jojo-gaming-talk')[1])
+        html, nodes = self.schema('/haeufige-fragen')
+        self.assertEqual(len(nodes['FAQPage']['mainEntity']), Faq.objects.count())
+        for entry in nodes['FAQPage']['mainEntity']:
+            self.assertIn(entry['name'], html)
+
+    def test_schema_cannot_be_broken_by_content(self):
+        Article.objects.filter(pk=Article.objects.public().first().pk).update(title='</script><script>alert(1)')
+        _, nodes = self.schema(Article.objects.public().first().path)
+        self.assertEqual(nodes['BlogPosting']['headline'], '</script><script>alert(1)')
+
+    def test_private_and_unfinished_pages_stay_out(self):
+        for url in ('/mitarbeiter/login/', '/intern/', '/banner/', '/vertrag/x/'):
+            self.assertIn('noindex', self.client.get(url)['X-Robots-Tag'])
+        self.assertIn('noindex', self.client.get('/', HTTP_HOST='team.team-jojo-gaming.de')['X-Robots-Tag'])
+        self.assertNotIn('X-Robots-Tag', self.client.get('/'))
+        self.assertContains(self.client.get('/soon'), 'content="noindex"')
+        self.assertContains(self.client.get('/gibt-es-nicht'), 'content="noindex"', status_code=404)
+        self.assertNotContains(self.client.get('/'), 'content="noindex"')
+
+    def test_one_address_for_the_homepage(self):
+        response = self.client.get('/blog?a=1', HTTP_HOST='team-jojo-gaming.de')
+        self.assertRedirects(response, 'https://www.team-jojo-gaming.de/blog?a=1', 301, fetch_redirect_response=False)
+
+    def test_llms_and_sitemap(self):
+        text = self.client.get('/llms.txt').content.decode()
+        self.assertTrue(text.startswith('# Jojo Gaming\n'))
+        self.assertIn('LS25 Die Mission 2', text)
+        xml = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn('/haeufige-fragen</loc>', xml)
+        self.assertIn('<lastmod>', xml)
+        self.assertNotIn('/soon', xml)

@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from vertraege.auth import staff_required
 
 from .cms_forms import ContentForm, builtin_images, read_image, store_image
-from .models import Application, Article, Event, Link, Medium, Message, Partner, Project, SiteSettings, Streamer, TextPage
+from .models import Application, Article, Event, Faq, Link, Medium, Message, Partner, Project, SiteSettings, Streamer, TextPage
 from .views import render_article, render_project
 
 
@@ -43,13 +43,15 @@ SECTIONS = {
         'name', 'short', 'text', 'image', 'url', 'button', 'visible'], page='/unsere-partner'),
     'links': Section(Link, 'Modlisten & Shop', 'Eintrag', 'Modlisten, Savegames und die Links bei „LS25 kaufen“.', [
         'area', 'group', 'title', 'info', 'image', 'url', 'visible'], group='area', page='/modlisten/ls25'),
+    'fragen': Section(Faq, 'Fragen', 'Frage', 'Häufige Fragen mit kurzen Antworten, auch für Google und KI-Suchen.', [
+        'question', 'body_html', 'visible'], page='/haeufige-fragen'),
     'texte': Section(TextPage, 'Texte', 'Text', 'Impressum, Datenschutz, Regelwerk und Podcast.', [
         'title', 'body_html'], fixed=True, page='/rechtliches/impressum'),
 }
 
 SETTINGS = {
     'startseite': ('Startseite', [
-        'hero_title', 'hero_text', 'hero_image', 'trailer', 'trailer_title', 'description']),
+        'hero_title', 'hero_text', 'hero_image', 'trailer', 'trailer_title', 'seo_title', 'description']),
     'bereiche': ('Bereiche', [
         'show_events', 'show_projects', 'show_streamers', 'show_joel', 'show_podcast', 'show_trailer', 'show_blog',
         'show_partners']),

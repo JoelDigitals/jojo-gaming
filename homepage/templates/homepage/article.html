@@ -1,7 +1,7 @@
 {% extends "homepage/base.html" %}{% load static homepage %}
 {% block crumbs %}<nav class="crumbs" aria-label="Pfad"><a href="/blog">Blog</a></nav>{% endblock %}
 {% block lead %}<p><time datetime="{{ article.date|date:'Y-m-d' }}">{{ article.date|date:"j. F Y" }}</time>{% if article.ad %} <span class="ad">Werbung</span>{% endif %}</p>{% endblock %}
-{% block content %}<div class="{% if article.image %}detail{% endif %}">{% if article.image %}<img class="natural" src="{{ article.image|bild }}" alt="">{% endif %}
+{% block content %}<div class="{% if article.image %}detail{% endif %}">{% if article.image %}<img class="natural" src="{{ article.image|bild }}" alt="Bild zum Artikel: {{ article.title }}">{% endif %}
 <div class="prose">{% if article.apply and not s.apply_open %}<p class="closed"><strong>Die Bewerbung ist geschlossen.</strong> Zurzeit suchen wir keine Mitspieler mehr.</p>{% endif %}{{ article.body_html|text:s.joel_url }}{% if article.apply and s.apply_open %}<div class="actions"><a class="btn" href="{{ c.APPLY }}">Jetzt bewerben</a></div>{% endif %}</div></div>
 {% if article.video %}{% include "homepage/embed.html" with src="https://www.youtube-nocookie.com/embed/"|add:article.video|add:"?autoplay=1" label=article.video_title img=article.image %}{% endif %}
 <h2>Weitere Artikel</h2><div class="grid three">{% for a in more %}{% include "homepage/article_card.html" %}{% endfor %}</div>{% endblock %}

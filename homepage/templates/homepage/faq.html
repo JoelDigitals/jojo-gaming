@@ -1,0 +1,4 @@
+{% extends "homepage/base.html" %}{% load homepage %}
+{% block lead %}<p>Kurze Antworten rund um Jojo Gaming.</p>{% endblock %}
+{% block content %}<div class="prose faq">{% for item in questions %}<h2 id="{{ item.anchor }}">{{ item.question }}</h2>{{ item.body_html|text:s.joel_url }}{% endfor %}</div>
+<p class="note">Deine Frage ist nicht dabei? <a href="/kontakt">Schreib uns</a>.</p>{% endblock %}

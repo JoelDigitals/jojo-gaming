@@ -16,6 +16,7 @@ PAGES = [
         'key': 'podcast', 'description': 'Der Podcast mit Joel & Ayuki.'}),
     ('/blog', views.blog, {}),
     ('/streamer', views.streamer, {}),
+    ('/haeufige-fragen', views.faq, {}),
     ('/unsere-partner', views.partner, {}),
     ('/modlisten/ls25', views.modlist, {'key': 'ls25'}),
     ('/modlisten/ls22', views.modlist, {'key': 'ls22'}),
@@ -40,4 +41,5 @@ urlpatterns = [
     path('startseite/', RedirectView.as_view(url='/', permanent=True)),
     path('sitemap.xml', views.sitemap),
     path('robots.txt', views.robots),
+    path('llms.txt', views.llms),
 ]

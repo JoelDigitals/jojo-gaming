@@ -86,7 +86,8 @@ def handle(request, form, url):
 def contact(request):
     form = ContactForm(request.POST or None, label_suffix='') if SiteSettings.load().contact_active else None
     return form and handle(request, form, '/kontakt') or page(
-        request, 'contact', 'Kontakt', 'So erreichst du das Jojo Gaming Team.', form=form,
+        request, 'contact', 'Kontakt', 'So erreichst du das Jojo Gaming Team: Kontaktformular, E-Mail, Discord und '
+        'Social Media.', form=form,
         sent='gesendet' in request.GET, action='/kontakt', submit='Nachricht senden')
 
 
@@ -95,5 +96,6 @@ def apply(request):
     form = ApplicationForm(request.POST or None, label_suffix='', roles=site.roles) if site.apply_open else None
     return form and handle(request, form, content.APPLY) or page(
         request, 'apply', 'LS25 RP-Projekt: ' + ('Jetzt bewerben' if form else 'Bewerbung geschlossen'),
-        'Informationen zur Bewerbung für unser LS25-Roleplay-Projekt.', form=form,
+        'Informationen zur Bewerbung für unser LS25-Roleplay-Projekt.', form=form, image='rp',
+        crumbs=[('Projekte', '/projekte'), ('LS25', '/projekte/ls25'), ('RP-Projekt', content.APPLY)],
         sent='gesendet' in request.GET, action=content.APPLY, submit='Bewerbung absenden')

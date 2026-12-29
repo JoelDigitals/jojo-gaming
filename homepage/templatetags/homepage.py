@@ -14,7 +14,7 @@ JOEL = r'https?://(?:www\.)?joel-digitals\.de/?'
 @register.filter
 def bild(value):
     """Adresse eines Bildes: hochgeladen (/medien/…) oder mitgeliefert (nur der Name)."""
-    return value if value.startswith('/') else static(f'homepage/img/{value or "logo"}.webp')
+    return value if value and value.startswith('/') else static(f'homepage/img/{value or "logo"}.webp')
 
 
 @register.filter

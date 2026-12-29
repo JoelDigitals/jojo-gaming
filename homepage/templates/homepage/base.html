@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ title }}{% if request.path != '/' %} | Jojo Gaming{% endif %}</title>
+<title>{{ seo_title }}</title>
 <meta name="description" content="{{ description }}">
-<link rel="canonical" href="{{ canonical }}">
+{% if noindex %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="{{ canonical }}">{% endif %}
 <meta property="og:title" content="{{ title }}">
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ canonical }}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{{ og_type|default:"website" }}">
+<meta property="og:site_name" content="Jojo Gaming">
 <meta property="og:locale" content="de_DE">
-<meta property="og:image" content="{{ site_url }}{% static 'homepage/img/og.jpg' %}">
+<meta property="og:image" content="{{ og_image }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1c3329">
 <link rel="icon" href="{% static 'homepage/img/icon.png' %}">
@@ -19,6 +20,7 @@
 <link rel="preload" href="{% static 'homepage/fonts/archivo-latin-wdth-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'homepage/site.css' %}">
 <script src="{% static 'homepage/site.js' %}" defer></script>
+<script type="application/ld+json">{{ schema }}</script>
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -39,7 +41,7 @@
 <footer><div class="wrap foot">
 <div><a class="brand" href="/"><img src="{% static 'homepage/img/icon.png' %}" width="52" height="52" alt="" loading="lazy"><span>Jojo Gaming</span></a><p>{{ s.hero_title }}</p>{% include "homepage/social.html" with links=s.social %}</div>
 <div><h2>Projekte</h2><ul>{% for k in c.CATEGORIES %}<li><a href="{{ k.path }}">{{ k.title }}</a></li>{% endfor %}</ul></div>
-<div><h2>Jojo Gaming</h2><ul><li><a href="/streamer">Streamer</a></li><li><a href="/blog">Blog</a></li><li><a href="/projekte/sonstiges/jojo-gaming-talk">Podcast</a></li><li><a href="/modlisten/ls25">Modlisten</a></li></ul></div>
+<div><h2>Jojo Gaming</h2><ul><li><a href="/streamer">Streamer</a></li><li><a href="/blog">Blog</a></li><li><a href="/haeufige-fragen">Häufige Fragen</a></li><li><a href="/projekte/sonstiges/jojo-gaming-talk">Podcast</a></li><li><a href="/modlisten/ls25">Modlisten</a></li></ul></div>
 <div><h2>Partner</h2><ul><li><a href="/unsere-partner">Unsere Partner</a></li><li><a href="/farming-simulator/ls25-kaufen">LS25 kaufen</a></li><li><a href="{{ s.joel_url }}" target="_blank" rel="noopener sponsored">Joel Digitals</a></li></ul></div>
 <div><h2>Rechtliches</h2><ul><li><a href="/rechtliches/impressum">Impressum</a></li><li><a href="/rechtliches/datenschutz">Datenschutz</a></li><li><a href="/kontakt">Kontakt</a></li><li><a href="{% url 'home' %}">Team-Login</a></li></ul></div>
 </div><div class="wrap copyright"><span>© {% now "Y" %} Jojo Gaming Team</span><span>Homepage erstellt von <a href="{{ s.joel_url }}" target="_blank" rel="noopener sponsored">Joel Digitals</a></span></div></footer>

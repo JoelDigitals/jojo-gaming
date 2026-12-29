@@ -210,6 +210,19 @@ class Link(Entry):
         return self.title
 
 
+class Faq(Entry):
+    question = models.CharField('Frage', max_length=150)
+    body_html = models.TextField('Antwort', help_text='Am besten mit einem kurzen Satz anfangen, der die Frage direkt '
+                                                      'beantwortet.')
+
+    def __str__(self):
+        return self.question
+
+    @property
+    def anchor(self):
+        return slugify(self.question)
+
+
 class TextPage(models.Model):
     key = models.SlugField(unique=True, editable=False)
     title = models.CharField('Titel', max_length=120)
@@ -256,6 +269,8 @@ class SiteSettings(models.Model):
     hero_title = models.CharField('Überschrift', max_length=80)
     hero_text = models.TextField('Text darunter', max_length=300)
     hero_image = image_field('Großes Bild')
+    seo_title = models.CharField('Titel für Google', max_length=70,
+                                 default='Jojo Gaming: LS25, ETS2 und The Bus auf YouTube & Twitch')
     description = models.CharField('Beschreibung für Google', max_length=200)
     trailer = video_field()
     trailer_title = models.CharField('Titel des Trailers', max_length=100, blank=True)

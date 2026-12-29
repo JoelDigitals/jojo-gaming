@@ -3,17 +3,33 @@ from itertools import groupby
 from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.encoding import iri_to_uri
+from django.templatetags.static import static
 from django.utils.html import escape
+from django.utils.text import Truncator
 
-from . import content
-from .models import Article, Event, Link, Medium, Partner, Project, SiteSettings, Streamer, TextPage
+from vertraege.richtext import plain_text
+
+from . import content, schema
+from .models import Article, Event, Faq, Link, Medium, Partner, Project, SiteSettings, Streamer, TextPage
 
 
-def page(request, template, title, description, **context):
+def page(request, template, title, description, *, seo_title='', crumbs=None, image='', nodes=(), **context):
+    """Baut eine Seite. `crumbs` und `nodes` landen in den strukturierten Daten, `image` im Vorschaubild."""
+    site = context.pop('s', None) or SiteSettings.load()
+    if crumbs is None:
+        crumbs = [(title, request.path)]
+    graph = [*schema.base(site), *([schema.breadcrumbs(crumbs)] if crumbs else []), *nodes]
     return render(request, f'homepage/{template}.html', {
-        'title': title, 'description': description, 'c': content, 's': SiteSettings.load(),
-        'canonical': settings.SITE_URL + iri_to_uri(request.path), 'site_url': settings.SITE_URL, **context})
+        'title': title, 'seo_title': seo_title or f'{title} | Jojo Gaming', 'description': description,
+        'c': content, 's': site, 'canonical': schema.absolute(request.path), 'schema': schema.render(graph),
+        'og_image': schema.image_url(image) if image else schema.absolute(static('homepage/img/og.jpg')), **context})
+
+
+def summary(short, html):
+    """Beschreibung für Google: der kurze Satz, wenn nötig ergänzt um den Anfang des Textes."""
+    if len(short) >= 70 or not html:
+        return short
+    return Truncator(f'{short} {" ".join(plain_text(html).split())}').chars(155)
 
 
 def home(request):
@@ -21,7 +37,7 @@ def home(request):
     projects = list(Project.objects.filter(visible=True, on_home=True)[:5]) if site.show_projects else []
     current = next((p for p in projects if p.status == Project.LIVE), projects[0] if projects else None)
     return page(
-        request, 'home', f'Jojo Gaming – {site.hero_title}', site.description, s=site,
+        request, 'home', site.hero_title, site.description, s=site, seo_title=site.seo_title, crumbs=[],
         events=Event.objects.filter(visible=True) if site.show_events else [],
         current=current, featured=[p for p in projects if p is not current],
         streamers=Streamer.objects.filter(visible=True) if site.show_streamers else [],
@@ -36,7 +52,9 @@ def projects(request, category=None):
         return page(request, 'projects', 'Projekte', 'Alle Projekte des Jojo Gaming Teams im Überblick.',
                     categories=cards, running=[p for p in items if p.status != Project.DONE])
     items = [p for p in items if p.category == category['key']]
-    return page(request, 'category', category['title'], f'Unsere Projekte: {category["name"]}.', category=category,
+    return page(request, 'category', category['title'], f'Alle Projekte von Jojo Gaming im Bereich {category["name"]}: laufende, geplante und beendete.',
+                seo_title=f'{category["title"]}-Projekte | Jojo Gaming', category=category,
+                crumbs=[('Projekte', '/projekte'), (category['title'], category['path'])],
                 running=[p for p in items if p.status != Project.DONE],
                 done=[p for p in items if p.status == Project.DONE])
 
@@ -58,7 +76,9 @@ def project(request, path):
 
 def render_project(request, item):
     category = next(x for x in content.CATEGORIES if x['key'] == item.category)
-    return page(request, 'project', item.title, item.short, project=item, category=category,
+    return page(request, 'project', item.title, summary(item.short, item.body_html), project=item, category=category,
+                image=item.image, crumbs=[('Projekte', '/projekte'), (category['title'], category['path']),
+                                          (item.title, item.path)],
                 more=Project.objects.filter(visible=True, category=item.category).exclude(pk=item.pk)[:3])
 
 
@@ -73,7 +93,8 @@ def article(request, path):
 
 
 def render_article(request, item):
-    return page(request, 'article', item.title, item.short, article=item,
+    return page(request, 'article', item.title, item.short, article=item, og_type='article', image=item.image,
+                crumbs=[('Blog', '/blog'), (item.title, item.path)], nodes=[schema.article(item)],
                 more=Article.objects.public().exclude(pk=item.pk)[:3])
 
 
@@ -93,12 +114,22 @@ def modlist(request, key):
 
 
 def shop(request):
-    return page(request, 'shop', 'LS25 kaufen', 'Landwirtschafts-Simulator 25 und alle DLCs.', groups=_groups('shop'))
+    return page(request, 'shop', 'LS25 kaufen', 'Landwirtschafts-Simulator 25 und DLCs über unseren Partner Instant Gaming kaufen und '
+                'das Jojo Gaming Team unterstützen.', groups=_groups('shop'))
 
 
 def streamer(request):
-    return page(request, 'streamer', 'Streamer', 'Alle Streamer des Jojo Gaming Teams.',
-                streamers=Streamer.objects.filter(visible=True))
+    items = Streamer.objects.filter(visible=True)
+    return page(request, 'streamer', 'Streamer', 'Alle Streamer im Jojo Gaming Team mit ihren Kanälen auf Twitch, '
+                'YouTube und TikTok.', seo_title='Streamer im Team | Jojo Gaming', streamers=items,
+                nodes=[schema.streamers(items)])
+
+
+def faq(request):
+    items = Faq.objects.filter(visible=True)
+    return page(request, 'faq', 'Häufige Fragen', 'Wer ist Jojo Gaming, wo gibt es Videos, Modlisten und den Podcast, '
+                'und wie kann man mitmachen? Kurze Antworten.', questions=items,
+                nodes=[schema.faq(items)] if items else [])
 
 
 def partner(request):
@@ -107,12 +138,16 @@ def partner(request):
 
 
 def simple(request, template, title, description):
-    return page(request, template, title, description)
+    return page(request, template, title, description, noindex=template == 'soon')
 
 
 def text(request, key, description):
     item = get_object_or_404(TextPage, key=key)
-    return page(request, 'talk' if key == 'podcast' else 'text', item.title, description, item=item,
+    more = {}
+    if key == 'podcast':
+        more = {'image': 'talk', 'nodes': [schema.podcast(item, SiteSettings.load())], 'crumbs': [
+            ('Projekte', '/projekte'), ('Sonstiges', '/projekte/sonstiges'), (item.title, request.path)]}
+    return page(request, 'talk' if key == 'podcast' else 'text', item.title, description, item=item, **more,
                 legal=key in ('impressum', 'datenschutz'))
 
 
@@ -126,12 +161,15 @@ def medium(request, sha):
 
 def sitemap(request):
     from .urls import FIXED
-    paths = [*FIXED, *Project.objects.filter(visible=True, target='').values_list('path', flat=True),
-             *Article.objects.public().values_list('path', flat=True)]
-    rows = ''.join(f'<url><loc>{escape(settings.SITE_URL + iri_to_uri(path))}</loc></url>' for path in paths)
+    rows = [(path, None) for path in FIXED]
+    rows += [(path, None) for path in Project.objects.filter(
+        visible=True, target='').values_list('path', flat=True)]
+    rows += [(item.path, max(item.date, item.updated_at.date())) for item in Article.objects.public()]
+    xml = ''.join(f'<url><loc>{escape(schema.absolute(path))}</loc>'
+                  f'{f"<lastmod>{changed.isoformat()}</lastmod>" if changed else ""}</url>' for path, changed in rows)
     return HttpResponse(
         '<?xml version="1.0" encoding="UTF-8"?>'
-        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>',
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}</urlset>',
         content_type='application/xml')
 
 
@@ -141,7 +179,33 @@ def robots(request):
         f'Sitemap: {settings.SITE_URL}/sitemap.xml\n', content_type='text/plain')
 
 
+def llms(request):
+    """Kurzübersicht für KI-Assistenten (llmstxt.org)."""
+    site = SiteSettings.load()
+
+    def links(title, items):
+        return [f'\n## {title}\n', *(f'- [{name}]({url})' + (f': {info}' if info else '') for name, url, info in items)]
+
+    lines = ['# Jojo Gaming', f'\n> {site.description}',
+             *links('Seiten', [
+                 ('Häufige Fragen', schema.absolute('/haeufige-fragen'), 'Kurze Antworten zum Team'),
+                 ('Projekte', schema.absolute('/projekte'), 'Laufende, geplante und beendete Projekte'),
+                 ('Streamer', schema.absolute('/streamer'), 'Alle Streamer mit ihren Kanälen'),
+                 ('Modlisten LS25', schema.absolute('/modlisten/ls25'), ''),
+                 ('Modlisten LS22', schema.absolute('/modlisten/ls22'), ''),
+                 ('Kontakt', schema.absolute('/kontakt'), ''),
+                 ('Impressum', schema.absolute('/rechtliches/impressum'), '')]),
+             *links('Aktuelle Projekte', [
+                 (item.title, schema.absolute(item.url) if item.url.startswith('/') else item.url,
+                  f'{item.status}. {item.short}')
+                 for item in Project.objects.filter(visible=True, status__in=[Project.LIVE, Project.SOON])]),
+             *links('Blog', [(item.title, schema.absolute(item.path), item.short)
+                             for item in Article.objects.public()[:20]]),
+             *links('Kanäle', [(label, url, '') for _, label, url in site.social])]
+    return HttpResponse('\n'.join(lines) + '\n', content_type='text/plain; charset=utf-8')
+
+
 def not_found(request, exception):
-    response = page(request, '404', 'Seite nicht gefunden', 'Diese Seite gibt es nicht.')
+    response = page(request, '404', 'Seite nicht gefunden', 'Diese Seite gibt es nicht.', crumbs=[], noindex=True)
     response.status_code = 404
     return response
