@@ -373,6 +373,7 @@ class PrivacyTextTests(TestCase):
     def test_privacy_text_covers_what_the_site_does(self):
         body = TextPage.objects.get(key='datenschutz').body_html
         self.assertEqual(sanitize(body), body)
+        self.assertNotIn('Google Analytics', body)
         for text in ('Render Services, Inc.', 'Supabase Pte. Ltd.', 'csrftoken', 'sessionid', 'Stand: 29. Dezember 2026',
                      'setzen wir auf unserer Website nicht mehr ein', '<strong>JDS Insights: </strong>', '„cookie-auswahl“', '<h2>Bewerbungen für unsere Projekte</h2>',
                      '<h2>Digitale Verträge und Unterschriften</h2>', 'Ihre E-Mail-Adresse, den Betreff'):
